@@ -1,7 +1,7 @@
 ﻿// PAGE REGLES : principe, algorithme Elo / Glicko-2 et confidentialite RGPD
 export default function RulesPage() {
   return (
-    <div className="max-w-2xl mx-auto py-10 px-4 text-slate-100 space-y-8">
+    <div className="max-w-2xl mx-auto py-6 sm:py-10 px-4 text-slate-100 space-y-6 sm:space-y-8">
       <header className="text-center space-y-2">
         <h1 className="text-3xl font-bold text-white">💡 Comment ça marche ?</h1>
         <p className="text-slate-400 text-sm">

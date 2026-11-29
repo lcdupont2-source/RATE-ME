@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -14,8 +14,16 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "RateMe — Attractiveness Score",
-  description: "Système de notation de profil juste et pondéré par la fiabilité.",
+  title: "RateMe — Duels & Classement Glicko-2",
+  description:
+    "Compare deux portraits à l'instinct et découvre ton classement relatif grâce à l'algorithme Glicko-2.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#020617",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -24,9 +32,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="fr"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100">
+      <body className="min-h-dvh flex flex-col bg-slate-950 text-slate-100">
         <Navbar />
-        {children}
+        <div className="flex-1 flex flex-col pb-16 sm:pb-0">{children}</div>
       </body>
     </html>
   );

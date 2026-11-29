@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import ScoreStats from '@/components/profile/ScoreStats';
 import AttractivenessCurve from '@/components/profile/AttractivenessCurve';
@@ -195,6 +196,7 @@ async function fetchProfileData(): Promise<ProfileFetchResult> {
 }
 
 export default function ProfilePage() {
+  const router = useRouter();
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [pseudoInput, setPseudoInput] = useState('');
   const [ageInput, setAgeInput] = useState('');
@@ -205,10 +207,12 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [deletingPhoto, setDeletingPhoto] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [showReliabilityHelp, setShowReliabilityHelp] = useState(false);
   const [showPhotoWarning, setShowPhotoWarning] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false);
   const [showInfoForm, setShowInfoForm] = useState(true);
   const [pendingPhoto, setPendingPhoto] = useState<PendingPhoto | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -479,6 +483,41 @@ export default function ProfilePage() {
     loadProfile();
   };
 
+  // RGPD : effacement définitif du compte, des photos Storage et de toutes les données
+  const handleDeleteAccount = async () => {
+    if (deletingAccount) return;
+    setDeletingAccount(true);
+    setMessage(null);
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      setDeletingAccount(false);
+      return;
+    }
+
+    // 1. Supprime tous les fichiers du dossier utilisateur dans Storage
+    const { data: files } = await supabase.storage.from('photos').list(user.id);
+    if (files && files.length > 0) {
+      const paths = files.map((f) => `${user.id}/${f.name}`);
+      await supabase.storage.from('photos').remove(paths);
+    }
+
+    // 2. Efface définitivement le compte et toutes ses données en base (cascade)
+    const { error } = await supabase.rpc('delete_my_account');
+    if (error) {
+      setDeletingAccount(false);
+      setShowDeleteAccountConfirm(false);
+      setMessage(`Erreur lors de la suppression du compte : ${error.message}`);
+      return;
+    }
+
+    await supabase.auth.signOut();
+    router.replace('/');
+    router.refresh();
+  };
+
   if (loading) {
     return <div className="flex justify-center items-center h-64 text-slate-400">Chargement...</div>;
   }
@@ -501,8 +540,8 @@ export default function ProfilePage() {
   const infoComplete = !!(profile.pseudo && profile.age && profile.gender);
 
   return (
-    <div className="max-w-md mx-auto py-10 px-4 text-slate-100">
-      <h1 className="text-2xl font-bold mb-6 text-center text-white">Mon profil</h1>
+    <div className="max-w-md mx-auto py-6 sm:py-10 px-4 text-slate-100 w-full">
+      <h1 className="text-xl sm:text-2xl font-bold mb-5 text-center text-white">Mon profil</h1>
 
       <div className="relative w-48 h-48 mx-auto mb-4">
         {profile.photo_url ? (
@@ -777,6 +816,24 @@ export default function ProfilePage() {
         </div>
       </div>
 
+      {/* Contrôle RGPD : suppression complète du compte et des données */}
+      <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 mt-6 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold text-slate-200">Confidentialité &amp; RGPD</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">
+            Efface définitivement ta photo, tes votes et ton compte.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowDeleteAccountConfirm(true)}
+          disabled={deletingAccount}
+          className="shrink-0 px-3 py-1.5 text-xs font-medium text-red-400 border border-red-900/80 bg-red-950/30 hover:bg-red-950/70 rounded-lg transition cursor-pointer"
+        >
+          Supprimer mes données
+        </button>
+      </div>
+
       {showPhotoWarning && (
         <div
           onClick={() => setShowPhotoWarning(false)}
@@ -859,6 +916,43 @@ export default function ProfilePage() {
                 className="flex-1 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-500 disabled:opacity-50 transition cursor-pointer"
               >
                 {deletingPhoto ? 'Suppression...' : 'Supprimer'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDeleteAccountConfirm && (
+        <div
+          onClick={() => !deletingAccount && setShowDeleteAccountConfirm(false)}
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl p-6 w-full max-w-sm shadow-xl"
+          >
+            <h2 className="text-lg font-bold mb-2 text-white">⚠️ Effacer toutes tes données ?</h2>
+            <p className="text-sm text-slate-300 mb-6 leading-relaxed">
+              Ton compte, ta photo, ton classement Glicko-2 et ton historique de duels seront{' '}
+              <span className="font-semibold text-white">définitivement effacés</span> de notre base
+              de données. Cette action est irréversible.
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowDeleteAccountConfirm(false)}
+                disabled={deletingAccount}
+                className="flex-1 py-2.5 border border-slate-700 rounded-xl text-slate-300 hover:bg-slate-800 disabled:opacity-50 transition cursor-pointer"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteAccount}
+                disabled={deletingAccount}
+                className="flex-1 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-500 disabled:opacity-50 transition cursor-pointer"
+              >
+                {deletingAccount ? 'Suppression...' : 'Tout effacer'}
               </button>
             </div>
           </div>
