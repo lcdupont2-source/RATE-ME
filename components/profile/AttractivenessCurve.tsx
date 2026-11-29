@@ -1,18 +1,19 @@
-// COURBE D'ATTRAIT : "tu es plus attrayant que X % des gens" + courbe interactive
+// COURBE D'ATTRAIT GLICKO-2 : "tu es plus attrayant que X % des gens" + courbe interactive
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { glickoToNormalizedScore } from '@/lib/glicko';
 
 type Props = {
-  myScore: number;
-  myVoteCount: number;
+  myRating: number | null;
+  myDuelsCount: number;
   hasPhoto: boolean;
+  isVerified: boolean;
+  isUnlocked: boolean;
 };
 
-// Reglages : votes minimum pour qu'une photo compte, et nombre minimum de photos pour comparer
-const MIN_VOTES = 4;
-const MIN_PROFILES = 5;
+const MIN_PROFILES = 3;
 
 const W = 300;
 const H = 150;
@@ -22,26 +23,42 @@ const PLOT_H = 95;
 const PLOT_W = W - PAD_X * 2;
 const xOf = (score: number) => PAD_X + (score / 100) * PLOT_W;
 
-export default function AttractivenessCurve({ myScore, myVoteCount, hasPhoto }: Props) {
+export default function AttractivenessCurve({
+  myRating,
+  myDuelsCount,
+  hasPhoto,
+  isVerified,
+  isUnlocked,
+}: Props) {
   const [scores, setScores] = useState<number[] | null>(null);
   const [hoverScore, setHoverScore] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
 
+  const canShowCurve = isUnlocked && hasPhoto && isVerified && myDuelsCount >= 1 && myRating !== null;
+  const myScore = myRating !== null ? glickoToNormalizedScore(myRating) : 50;
+
   useEffect(() => {
+    if (!canShowCurve) return;
+
+    let cancelled = false;
     const load = async () => {
-      const { data } = await supabase.rpc('get_score_distribution', {
-        p_min_votes: MIN_VOTES,
-      });
-      setScores((data ?? []).map((row: any) => Number(row.score)));
+      const { data } = await supabase.rpc('get_glicko_distribution');
+      if (cancelled) return;
+      const rows = (data ?? []) as { rating: number | string }[];
+      setScores(rows.map((row) => glickoToNormalizedScore(Number(row.rating))));
     };
     load();
-  }, [myScore, myVoteCount]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [canShowCurve, myRating, myDuelsCount]);
 
   // Les autres photos (la mienne est retiree de la liste)
   const others = useMemo(() => {
     if (!scores) return [];
     const list = [...scores];
-    const index = list.findIndex((s) => Math.abs(s - myScore) < 0.005);
+    const index = list.findIndex((s) => Math.abs(s - myScore) < 0.05);
     if (index !== -1) list.splice(index, 1);
     return list;
   }, [scores, myScore]);
@@ -51,14 +68,14 @@ export default function AttractivenessCurve({ myScore, myVoteCount, hasPhoto }: 
     return Math.round((100 * others.filter((s) => s < x).length) / others.length);
   };
 
-  // Courbe lissee (cloche) construite a partir des vraies notes
+  // Courbe lissee (cloche KDE) construite a partir des notes Glicko-2 normalisees
   const curve = useMemo(() => {
     if (!scores || scores.length === 0) return null;
 
     const n = scores.length;
     const mean = scores.reduce((a, b) => a + b, 0) / n;
     const sd = Math.sqrt(scores.reduce((a, b) => a + (b - mean) ** 2, 0) / n);
-    const h = Math.max(5, 1.06 * (sd || 5) * Math.pow(n, -0.2));
+    const h = Math.max(6, 1.06 * (sd || 8) * Math.pow(n, -0.2));
 
     const density = (x: number) => {
       let d = 0;
@@ -96,32 +113,30 @@ export default function AttractivenessCurve({ myScore, myVoteCount, hasPhoto }: 
     setHoverScore(score);
   };
 
-  const card = 'bg-gray-50 rounded-xl p-5 mt-4';
+  const card = 'bg-slate-900 border border-slate-800 rounded-xl p-5 mt-4';
+
+  if (!isUnlocked) {
+    return null;
+  }
+
+  if (!hasPhoto || !isVerified) {
+    return null;
+  }
+
+  if (myDuelsCount < 1) {
+    return (
+      <div className={card}>
+        <p className="text-sm text-slate-300 text-center">
+          Ta courbe de classement apparaîtra dès ton premier duel reçu.
+        </p>
+      </div>
+    );
+  }
 
   if (scores === null) {
     return (
       <div className={card}>
-        <p className="text-sm text-gray-500 text-center">Chargement du classement...</p>
-      </div>
-    );
-  }
-
-  if (!hasPhoto) {
-    return (
-      <div className={card}>
-        <p className="text-sm text-gray-600 text-center">
-          Ajoute une photo pour decouvrir ton classement.
-        </p>
-      </div>
-    );
-  }
-
-  if (myVoteCount < MIN_VOTES) {
-    return (
-      <div className={card}>
-        <p className="text-sm text-gray-600 text-center">
-          Il te faut au moins {MIN_VOTES} votes pour voir ton classement (tu en as {myVoteCount}).
-        </p>
+        <p className="text-sm text-slate-400 text-center">Chargement de la courbe de classement...</p>
       </div>
     );
   }
@@ -129,27 +144,29 @@ export default function AttractivenessCurve({ myScore, myVoteCount, hasPhoto }: 
   if (scores.length < MIN_PROFILES || !curve) {
     return (
       <div className={card}>
-        <p className="text-sm text-gray-600 text-center">
-          Pas encore assez de profils notes pour te comparer ({scores.length}/{MIN_PROFILES}).
+        <p className="text-sm text-slate-300 text-center">
+          Pas encore assez de profils vérifiés classés pour tracer la courbe ({scores.length}/
+          {MIN_PROFILES}).
         </p>
       </div>
     );
   }
 
   const myPct = pct(myScore);
+  const roundedHover = hoverScore !== null ? Math.round(hoverScore) : null;
   const active = hoverScore ?? myScore;
   const markerY = curve.yAt(myScore);
 
   return (
     <div className={card}>
-      <p className="text-center text-sm text-gray-500 mb-1">Ton classement</p>
-      <p className="text-center text-gray-700 mb-1">
-        Tu es plus attrayant que{' '}
-        <span className="text-4xl font-bold text-indigo-600 align-middle">{myPct} %</span>{' '}
-        des gens
+      <p className="text-center text-sm text-slate-400 mb-1">Distribution Glicko-2</p>
+      <p className="text-center text-slate-200 mb-1">
+        Tu devances{' '}
+        <span className="text-4xl font-bold text-indigo-400 align-middle">{myPct} %</span> des
+        profils
       </p>
-      <p className="text-center text-xs text-gray-500 mb-3">
-        Top {Math.max(1, 100 - myPct)} % &middot; note mediane : {myScore.toFixed(0)} / 100
+      <p className="text-center text-xs text-slate-400 mb-3">
+        Top {Math.max(1, 100 - myPct)} % &middot; note normalisée : {myScore.toFixed(1)} / 100
       </p>
 
       <svg
@@ -167,10 +184,10 @@ export default function AttractivenessCurve({ myScore, myVoteCount, hasPhoto }: 
           </clipPath>
         </defs>
 
-        <path d={curve.area} fill="#c7d2fe" />
-        <path d={curve.area} fill="#6366f1" fillOpacity={0.6} clipPath="url(#attr-clip)" />
-        <path d={curve.line} fill="none" stroke="#4f46e5" strokeWidth={2} />
-        <line x1={PAD_X} y1={BASE} x2={W - PAD_X} y2={BASE} stroke="#9ca3af" strokeWidth={1} />
+        <path d={curve.area} fill="#1e293b" />
+        <path d={curve.area} fill="#6366f1" fillOpacity={0.55} clipPath="url(#attr-clip)" />
+        <path d={curve.line} fill="none" stroke="#818cf8" strokeWidth={2} />
+        <line x1={PAD_X} y1={BASE} x2={W - PAD_X} y2={BASE} stroke="#475569" strokeWidth={1} />
 
         {/* Ma position */}
         <line
@@ -178,18 +195,18 @@ export default function AttractivenessCurve({ myScore, myVoteCount, hasPhoto }: 
           y1={markerY}
           x2={xOf(myScore)}
           y2={BASE}
-          stroke="#312e81"
+          stroke="#e0e7ff"
           strokeWidth={1.5}
           strokeDasharray="3 3"
         />
-        <circle cx={xOf(myScore)} cy={markerY} r={4} fill="#312e81" />
+        <circle cx={xOf(myScore)} cy={markerY} r={4} fill="#e0e7ff" />
         <text
           x={xOf(myScore)}
           y={Math.max(12, markerY - 8)}
           textAnchor="middle"
           fontSize={11}
           fontWeight="bold"
-          fill="#312e81"
+          fill="#e0e7ff"
         >
           Toi
         </text>
@@ -202,32 +219,32 @@ export default function AttractivenessCurve({ myScore, myVoteCount, hasPhoto }: 
               y1={8}
               x2={xOf(hoverScore)}
               y2={BASE}
-              stroke="#6b7280"
+              stroke="#94a3b8"
               strokeWidth={1}
             />
-            <circle cx={xOf(hoverScore)} cy={curve.yAt(hoverScore)} r={3.5} fill="#4f46e5" />
+            <circle cx={xOf(hoverScore)} cy={curve.yAt(hoverScore)} r={3.5} fill="#a5b4fc" />
           </>
         )}
 
-        <text x={xOf(0)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#6b7280">
+        <text x={xOf(0)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#94a3b8">
           0
         </text>
-        <text x={xOf(50)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#6b7280">
+        <text x={xOf(50)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#94a3b8">
           50
         </text>
-        <text x={xOf(100)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#6b7280">
+        <text x={xOf(100)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#94a3b8">
           100
         </text>
       </svg>
 
-      <p className="text-center text-sm text-gray-700 mt-2 min-h-[1.25rem]">
-        {hoverScore !== null
-          ? `Avec ${Math.round(hoverScore)} / 100, tu serais plus attrayant que ${pct(hoverScore)} % des gens`
+      <p className="text-center text-sm text-slate-200 mt-2 min-h-[1.25rem]">
+        {roundedHover !== null
+          ? `Avec ${roundedHover} / 100, tu serais dans le Top ${Math.max(1, 100 - pct(roundedHover))} %`
           : 'Glisse ton doigt ou ta souris sur la courbe pour explorer'}
       </p>
 
-      <p className="text-xs text-gray-400 text-center mt-3">
-        Base sur {scores.length} profils notes (au moins {MIN_VOTES} votes chacun), classes selon leur note mediane.
+      <p className="text-xs text-slate-400 text-center mt-3">
+        Basé sur {scores.length} profils vérifiés classés par Glicko-2.
       </p>
     </div>
   );
