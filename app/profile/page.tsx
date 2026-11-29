@@ -204,9 +204,11 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [deletingPhoto, setDeletingPhoto] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [showReliabilityHelp, setShowReliabilityHelp] = useState(false);
   const [showPhotoWarning, setShowPhotoWarning] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showInfoForm, setShowInfoForm] = useState(true);
   const [pendingPhoto, setPendingPhoto] = useState<PendingPhoto | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -440,6 +442,43 @@ export default function ProfilePage() {
     loadProfile();
   };
 
+  const handleDeletePhoto = async () => {
+    if (!profile?.photo_id || deletingPhoto) return;
+
+    setDeletingPhoto(true);
+    setMessage(null);
+
+    const photoId = profile.photo_id;
+    const photoUrl = profile.photo_url;
+
+    const { data: deleted, error } = await supabase
+      .from('photos')
+      .delete()
+      .eq('id', photoId)
+      .select('id');
+
+    if (error || !deleted || deleted.length === 0) {
+      setDeletingPhoto(false);
+      setShowDeleteConfirm(false);
+      setMessage(`Erreur lors de la suppression : ${error ? error.message : 'action refusée.'}`);
+      return;
+    }
+
+    if (photoUrl) {
+      const marker = '/object/public/photos/';
+      const index = photoUrl.indexOf(marker);
+      if (index !== -1) {
+        const storagePath = decodeURIComponent(photoUrl.substring(index + marker.length));
+        await supabase.storage.from('photos').remove([storagePath]);
+      }
+    }
+
+    setDeletingPhoto(false);
+    setShowDeleteConfirm(false);
+    setMessage('Ta photo de profil a bien été supprimée.');
+    loadProfile();
+  };
+
   if (loading) {
     return <div className="flex justify-center items-center h-64 text-slate-400">Chargement...</div>;
   }
@@ -499,24 +538,53 @@ export default function ProfilePage() {
       )}
 
       <div className="text-center mb-6">
-        <button
-          type="button"
-          onClick={handleChangePhotoClick}
-          disabled={uploadingPhoto}
-          className="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer"
-        >
-          {uploadingPhoto
-            ? 'Traitement en cours...'
-            : profile.photo_url
-            ? 'Changer & vérifier ma photo'
-            : 'Ajouter & vérifier ma photo'}
-        </button>
+        <div className="inline-flex items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={handleChangePhotoClick}
+            disabled={uploadingPhoto || deletingPhoto}
+            className="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer"
+          >
+            {uploadingPhoto
+              ? 'Traitement en cours...'
+              : profile.photo_url
+              ? 'Changer & vérifier ma photo'
+              : 'Ajouter & vérifier ma photo'}
+          </button>
+
+          {profile.photo_id && (
+            <button
+              type="button"
+              onClick={() => setShowDeleteConfirm(true)}
+              disabled={uploadingPhoto || deletingPhoto}
+              title="Supprimer ma photo de profil"
+              aria-label="Supprimer ma photo de profil"
+              className="p-2 bg-slate-900 border border-slate-700 text-slate-400 hover:text-red-400 hover:border-red-800/80 hover:bg-red-950/40 rounded-lg disabled:opacity-50 transition cursor-pointer"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 6h18" />
+                <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+              </svg>
+            </button>
+          )}
+        </div>
         <input
           ref={fileInputRef}
           type="file"
           accept="image/*"
           onChange={handlePhotoSelected}
-          disabled={uploadingPhoto}
+          disabled={uploadingPhoto || deletingPhoto}
           className="hidden"
         />
         <p className="text-xs text-slate-400 mt-2">
@@ -754,6 +822,43 @@ export default function ProfilePage() {
                 className="flex-1 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500 transition cursor-pointer"
               >
                 Choisir une photo
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showDeleteConfirm && (
+        <div
+          onClick={() => !deletingPhoto && setShowDeleteConfirm(false)}
+          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-slate-900 border border-slate-800 text-slate-100 rounded-xl p-6 w-full max-w-sm shadow-xl"
+          >
+            <h2 className="text-lg font-bold mb-2 text-white">🗑️ Supprimer ta photo ?</h2>
+            <p className="text-sm text-slate-300 mb-6 leading-relaxed">
+              Ta photo sera retirée des duels et son score Glicko-2 ainsi que son historique seront{' '}
+              <span className="font-semibold text-white">définitivement supprimés</span>. Ton
+              quota de votes effectués reste conservé.
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(false)}
+                disabled={deletingPhoto}
+                className="flex-1 py-2 border border-slate-700 rounded-lg text-slate-300 hover:bg-slate-800 disabled:opacity-50 transition cursor-pointer"
+              >
+                Annuler
+              </button>
+              <button
+                type="button"
+                onClick={handleDeletePhoto}
+                disabled={deletingPhoto}
+                className="flex-1 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-500 disabled:opacity-50 transition cursor-pointer"
+              >
+                {deletingPhoto ? 'Suppression...' : 'Supprimer'}
               </button>
             </div>
           </div>
