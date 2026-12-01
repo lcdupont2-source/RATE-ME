@@ -72,7 +72,7 @@ export const translations = {
     home: {
       headlineTop: 'Deux portraits. Un choix ?',
       headlineAccent: 'Tranchez !',
-      subtitle: 'Comparez deux portraits en un geste et découvrez votre vraie place.',
+      subtitle: 'Un geste spontané. Un classement sincère à la clé.',
       googleCta: 'Continuer avec Google',
       googleLoading: 'Redirection vers Google...',
       authError: 'La connexion Google a échoué ou a été annulée. Réessaie.',
@@ -365,7 +365,7 @@ export const translations = {
     home: {
       headlineTop: 'Two portraits. One choice?',
       headlineAccent: 'You decide!',
-      subtitle: 'Compare two portraits in one tap and discover where you truly stand.',
+      subtitle: 'One spontaneous tap. An honest ranking in return.',
       googleCta: 'Continue with Google',
       googleLoading: 'Redirecting to Google...',
       authError: 'Google sign-in failed or was cancelled. Please try again.',
