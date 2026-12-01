@@ -70,11 +70,9 @@ export const translations = {
       signOut: 'Déconnexion',
     },
     home: {
-      badge: 'Profils vérifiés · 100 % privé',
-      headlineTop: 'Des choix à l’instinct.',
-      headlineAccent: 'Un classement sincère.',
-      subtitle:
-        'Comparez deux portraits en un geste et découvrez votre vraie place — sans notes arbitraires, sans commentaires, en toute confidentialité.',
+      headlineTop: 'Deux portraits. Un choix ?',
+      headlineAccent: 'Tranchez !',
+      subtitle: 'Comparez deux portraits en un geste et découvrez votre vraie place.',
       googleCta: 'Continuer avec Google',
       googleLoading: 'Redirection vers Google...',
       authError: 'La connexion Google a échoué ou a été annulée. Réessaie.',
@@ -93,7 +91,7 @@ export const translations = {
         },
         {
           num: '02',
-          title: 'Vrais profils vérifiés',
+          title: 'Profils vérifiés · 100 % privé',
           desc: 'Un selfie instantané vérifie votre photo directement dans votre navigateur — jamais envoyé ni stocké.',
         },
         {
@@ -365,11 +363,9 @@ export const translations = {
       signOut: 'Sign out',
     },
     home: {
-      badge: 'Verified profiles · 100% private',
-      headlineTop: 'Instinctive choices.',
-      headlineAccent: 'An honest ranking.',
-      subtitle:
-        'Compare two portraits in one tap and discover where you truly stand — no arbitrary scores, no comments, complete privacy.',
+      headlineTop: 'Two portraits. One choice?',
+      headlineAccent: 'You decide!',
+      subtitle: 'Compare two portraits in one tap and discover where you truly stand.',
       googleCta: 'Continue with Google',
       googleLoading: 'Redirecting to Google...',
       authError: 'Google sign-in failed or was cancelled. Please try again.',
@@ -388,7 +384,7 @@ export const translations = {
         },
         {
           num: '02',
-          title: 'Real verified profiles',
+          title: 'Verified profiles · 100% private',
           desc: 'A quick live selfie verifies your photo right in your browser — never uploaded or stored.',
         },
         {

@@ -88,12 +88,6 @@ function GoogleLanding() {
       />
 
       <div className="relative max-w-lg mx-auto px-5 py-10 sm:py-16 flex flex-col items-center">
-        {/* Badge de confiance */}
-        <span className="inline-flex items-center gap-2 text-xs font-medium text-indigo-300 bg-indigo-950/60 border border-indigo-800/50 px-3.5 py-1.5 rounded-full mb-6">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          {t.badge}
-        </span>
-
         {/* Titre principal */}
         <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-center text-white leading-[1.12] mb-4">
           {t.headlineTop}
@@ -157,15 +151,45 @@ function GoogleLanding() {
           </div>
         </div>
 
-        {/* Aperçu visuel minimaliste du concept (Haut vs Bas) */}
+        {/* Aperçu visuel minimaliste du concept avec portraits abstraits */}
         <div className="w-full mt-8 bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4">
           <div className="grid grid-cols-2 gap-2.5 relative">
-            <div className="h-24 rounded-xl bg-gradient-to-br from-indigo-950/90 to-slate-900 border border-slate-800 flex flex-col items-center justify-center gap-1">
-              <span className="text-xl">✨</span>
+            <div className="h-28 rounded-xl bg-gradient-to-br from-indigo-950/90 via-slate-900 to-slate-950 border border-slate-800 flex flex-col items-center justify-center gap-2">
+              <div className="w-12 h-12 rounded-full bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center">
+                <svg
+                  className="w-7 h-7 text-indigo-300"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle cx="16" cy="11.5" r="5" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeWidth="1.75" />
+                  <path
+                    d="M7.5 25.5c1.6-4.2 4.8-6.5 8.5-6.5s6.9 2.3 8.5 6.5"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
               <span className="text-xs font-medium text-slate-200">{t.previewA}</span>
             </div>
-            <div className="h-24 rounded-xl bg-gradient-to-br from-slate-900 to-violet-950/80 border border-slate-800 flex flex-col items-center justify-center gap-1">
-              <span className="text-xl">✨</span>
+            <div className="h-28 rounded-xl bg-gradient-to-br from-slate-950 via-slate-900 to-violet-950/85 border border-slate-800 flex flex-col items-center justify-center gap-2">
+              <div className="w-12 h-12 rounded-full bg-violet-500/15 border border-violet-400/30 flex items-center justify-center">
+                <svg
+                  className="w-7 h-7 text-violet-300"
+                  viewBox="0 0 32 32"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle cx="16" cy="11.5" r="5" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeWidth="1.75" />
+                  <path
+                    d="M7.5 25.5c1.6-4.2 4.8-6.5 8.5-6.5s6.9 2.3 8.5 6.5"
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div>
               <span className="text-xs font-medium text-slate-200">{t.previewB}</span>
             </div>
             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-950 border border-indigo-500/80 flex items-center justify-center text-[10px] font-bold text-indigo-300 shadow">
