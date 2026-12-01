@@ -123,6 +123,8 @@ export default function VotePage() {
   const [needsProfile, setNeedsProfile] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [selectedSide, setSelectedSide] = useState<'a' | 'b' | null>(null);
+  const [pickOutcome, setPickOutcome] = useState<'match' | 'minority' | 'neutral' | null>(null);
+  const [exiting, setExiting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; tone: 'info' | 'warn' } | null>(null);
   const [votesCastCount, setVotesCastCount] = useState(0);
@@ -164,6 +166,8 @@ export default function VotePage() {
       setNeedsProfile(false);
       setPair(nextPair);
       setSelectedSide(null);
+      setPickOutcome(null);
+      setExiting(false);
       setZoomUrl(null);
       setReportTarget(null);
       setReportReason(null);
@@ -299,11 +303,19 @@ export default function VotePage() {
       }
 
       const row = (Array.isArray(data) ? data[0] : data) as SubmitDuelRow | undefined;
+      let outcome: 'match' | 'minority' | 'neutral' = 'neutral';
+
       if (row) {
         const nextVotes = Number(row.votes_cast_count);
         const newRel = Number(row.new_reliability);
+        const expectedProb = Number(row.expected_prob ?? 0.5);
         setVotesCastCount(nextVotes);
         setReliability(newRel);
+
+        // S'il existe déjà un écart significatif entre les deux scores, on indique la tendance
+        if (Math.abs(expectedProb - 0.5) >= 0.04) {
+          outcome = row.picked_favorite ? 'match' : 'minority';
+        }
 
         if (nextVotes === prevVotes) {
           showToast(t.spamToast, 'warn');
@@ -312,10 +324,17 @@ export default function VotePage() {
         }
       }
 
+      setPickOutcome(outcome);
+
+      // Courte micro-animation colorée (340 ms) puis transition fluide vers la paire suivante
+      setTimeout(() => {
+        setExiting(true);
+      }, 340);
+
       setTimeout(() => {
         setSubmitting(false);
         loadNextPair();
-      }, 150);
+      }, 500);
     },
     [pair, submitting, votesCastCount, loadNextPair, showToast, t.spamToast, t.unlockedToast]
   );
@@ -481,6 +500,31 @@ export default function VotePage() {
     const isPicked = selectedSide === side;
     const isOtherPicked = selectedSide !== null && selectedSide !== side;
 
+    const pickedStyle =
+      pickOutcome === 'match'
+        ? 'border-emerald-400 ring-4 ring-emerald-500/35 shadow-lg shadow-emerald-500/20 scale-[1.01]'
+        : pickOutcome === 'minority'
+        ? 'border-amber-400/90 ring-4 ring-amber-500/30 shadow-lg shadow-amber-500/15 scale-[1.01]'
+        : 'border-indigo-400 ring-4 ring-indigo-500/35 scale-[1.01]';
+
+    const outcomePill =
+      pickOutcome === 'match'
+        ? {
+            label: t.consensusMatch,
+            classes: 'bg-emerald-950/90 border-emerald-400/70 text-emerald-200',
+          }
+        : pickOutcome === 'minority'
+        ? {
+            label: t.consensusMinority,
+            classes: 'bg-amber-950/90 border-amber-400/70 text-amber-200',
+          }
+        : pickOutcome === 'neutral'
+        ? {
+            label: t.consensusNeutral,
+            classes: 'bg-indigo-950/90 border-indigo-400/70 text-indigo-200',
+          }
+        : null;
+
     return (
       <div
         role="button"
@@ -492,19 +536,44 @@ export default function VotePage() {
             handleChoose(side);
           }
         }}
-        className={`relative h-full sm:h-[30rem] rounded-2xl overflow-hidden border-2 transition-all duration-150 cursor-pointer group select-none active:scale-[0.985] ${
+        className={`relative h-full sm:h-[30rem] rounded-2xl overflow-hidden border-2 transition-all duration-300 ease-out cursor-pointer group select-none active:scale-[0.985] ${
           isPicked
-            ? 'border-indigo-400 ring-4 ring-indigo-500/35'
+            ? pickedStyle
             : isOtherPicked
-            ? 'border-slate-800 opacity-50'
+            ? 'border-slate-800 opacity-40 scale-[0.985]'
             : 'border-slate-800 hover:border-indigo-500/80'
         }`}
       >
         <img
           src={cardPhoto.image_url}
           alt={side === 'a' ? 'Portrait A' : 'Portrait B'}
-          className="w-full h-full object-cover object-[center_20%]"
+          className={`w-full h-full object-cover object-[center_20%] transition-transform duration-300 ease-out ${
+            isPicked ? 'scale-[1.03]' : 'group-hover:scale-[1.015]'
+          }`}
         />
+
+        {/* Voile coloré discret au moment du vote */}
+        {isPicked && pickOutcome && (
+          <div
+            aria-hidden="true"
+            className={`absolute inset-0 pointer-events-none transition-opacity duration-200 ${
+              pickOutcome === 'match'
+                ? 'bg-emerald-500/12'
+                : pickOutcome === 'minority'
+                ? 'bg-amber-500/12'
+                : 'bg-indigo-500/10'
+            }`}
+          />
+        )}
+
+        {/* Pastille discrète animée sur la photo choisie */}
+        {isPicked && outcomePill && (
+          <div
+            className={`animate-pill-pop absolute left-1/2 top-1/2 z-20 px-3.5 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold shadow-xl pointer-events-none whitespace-nowrap ${outcomePill.classes}`}
+          >
+            {outcomePill.label}
+          </div>
+        )}
 
         <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
           <button
@@ -563,7 +632,17 @@ export default function VotePage() {
             </span>
             <span className="shrink-0 text-slate-400">
               {t.reliability}{' '}
-              <strong className="text-indigo-400">{reliabilityTo100(reliability)}%</strong>
+              <strong
+                className={`inline-block transition-all duration-300 ${
+                  pickOutcome === 'match'
+                    ? 'text-emerald-400 scale-110'
+                    : pickOutcome === 'minority'
+                    ? 'text-amber-400 scale-105'
+                    : 'text-indigo-400'
+                }`}
+              >
+                {reliabilityTo100(reliability)}%
+              </strong>
             </span>
           </div>
           {!unlocked && (
@@ -592,11 +671,24 @@ export default function VotePage() {
         <kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">→</kbd>
       </p>
 
-      <div className="flex-1 min-h-0 grid grid-rows-2 sm:grid-rows-1 sm:grid-cols-2 gap-2 sm:gap-4 relative">
+      <div
+        key={`${pair.a.id}-${pair.b.id}`}
+        className={`animate-duel-enter flex-1 min-h-0 grid grid-rows-2 sm:grid-rows-1 sm:grid-cols-2 gap-2 sm:gap-4 relative transition-all duration-200 ease-out ${
+          exiting ? 'opacity-0 scale-[0.985]' : 'opacity-100 scale-100'
+        }`}
+      >
         {renderCard(pair.a, 'a')}
         {renderCard(pair.b, 'b')}
 
-        <div className="flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-950 border-2 border-indigo-500 text-white text-xs font-extrabold shadow-xl pointer-events-none">
+        <div
+          className={`flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-950 border-2 text-white text-xs font-extrabold shadow-xl pointer-events-none transition-all duration-200 ${
+            pickOutcome === 'match'
+              ? 'border-emerald-400 scale-90 opacity-60'
+              : pickOutcome === 'minority'
+              ? 'border-amber-400 scale-90 opacity-60'
+              : 'border-indigo-500 scale-100 opacity-100'
+          }`}
+        >
           VS
         </div>
       </div>
