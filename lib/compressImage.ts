@@ -1,4 +1,4 @@
-// COMPRESSION D'IMAGE : reduit a 1080 px maximum et convertit en webp (ou jpg)
+// COMPRESSION D'IMAGE OPTIMISEE : 840 px max, WebP adaptatif (~40-100 Ko par portrait)
 async function loadHtmlImage(file: File): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(file);
   try {
@@ -15,8 +15,9 @@ async function loadHtmlImage(file: File): Promise<HTMLImageElement> {
 
 export async function compressImage(
   file: File,
-  maxSize = 1080,
-  quality = 0.8
+  maxSize = 840,
+  quality = 0.78,
+  targetMaxBytes = 120 * 1024
 ): Promise<{ blob: Blob; extension: string }> {
   const canvas = document.createElement('canvas');
 
@@ -58,15 +59,25 @@ export async function compressImage(
     ctx.drawImage(img, 0, 0, width, height);
   }
 
-  const toBlob = (type: string) =>
-    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
+  const toBlob = (type: string, q: number) =>
+    new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, q));
 
-  let blob = await toBlob('image/webp');
+  let mimeType = 'image/webp';
   let extension = 'webp';
+  let blob = await toBlob(mimeType, quality);
 
   if (!blob || blob.type !== 'image/webp') {
-    blob = await toBlob('image/jpeg');
+    mimeType = 'image/jpeg';
     extension = 'jpg';
+    blob = await toBlob(mimeType, quality);
+  }
+
+  // Si l'image depasse encore 120 Ko, on reduit legerement la qualite (imperceptible sur mobile)
+  if (blob && blob.size > targetMaxBytes) {
+    const lighter = await toBlob(mimeType, Math.max(0.62, quality - 0.12));
+    if (lighter && lighter.size < blob.size) {
+      blob = lighter;
+    }
   }
 
   if (!blob) throw new Error('Compression impossible');
