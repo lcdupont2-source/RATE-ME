@@ -137,8 +137,8 @@ function GoogleLanding() {
             </p>
           )}
 
-          {/* Micro-rassurances */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] sm:text-xs text-slate-400">
+          {/* Micro-rassurances sur une seule ligne */}
+          <div className="mt-4 flex flex-nowrap items-center justify-center gap-x-3 sm:gap-x-4 text-[11px] sm:text-xs text-slate-400 whitespace-nowrap">
             <span className="inline-flex items-center gap-1">
               <span className="text-emerald-400">✓</span> {t.reassuranceFree}
             </span>
