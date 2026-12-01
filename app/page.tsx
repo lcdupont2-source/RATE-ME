@@ -1,11 +1,56 @@
-﻿// PAGE D'ACCUEIL : présentation épurée, rassurante, bilingue (FR/EN) et connexion Google
+﻿// PAGE D'ACCUEIL : présentation épurée, bilingue (FR/EN) et Google Sign-In natif (signInWithIdToken)
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, useCallback, Suspense } from 'react';
 import Link from 'next/link';
+import Script from 'next/script';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useLanguage, translations } from '@/lib/i18n';
+
+const GOOGLE_CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? '';
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: {
+          initialize: (config: {
+            client_id: string;
+            callback: (response: { credential: string }) => void;
+            nonce?: string;
+            use_fedcm_for_prompt?: boolean;
+          }) => void;
+          renderButton: (
+            parent: HTMLElement,
+            options: {
+              type?: 'standard' | 'icon';
+              theme?: 'outline' | 'filled_blue' | 'filled_black';
+              size?: 'large' | 'medium' | 'small';
+              text?: 'signin_with' | 'signup_with' | 'continue_with' | 'signin';
+              shape?: 'rectangular' | 'pill' | 'circle' | 'square';
+              logo_alignment?: 'left' | 'center';
+              width?: number;
+              locale?: string;
+            }
+          ) => void;
+        };
+      };
+    };
+  }
+}
+
+async function createNoncePair(): Promise<{ rawNonce: string; hashedNonce: string }> {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  const rawNonce = btoa(String.fromCharCode(...bytes));
+  const encoded = new TextEncoder().encode(rawNonce);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', encoded);
+  const hashedNonce = Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  return { rawNonce, hashedNonce };
+}
 
 function GoogleLanding() {
   const router = useRouter();
@@ -15,9 +60,20 @@ function GoogleLanding() {
 
   const [checking, setChecking] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [gsiReady, setGsiReady] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const gsiButtonRef = useRef<HTMLDivElement>(null);
+  const rawNonceRef = useRef<string>('');
+
   const hasAuthParamError = searchParams.get('error') === 'auth';
+
+  const getNextPath = useCallback(() => {
+    const nextParam = searchParams.get('next');
+    return nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')
+      ? nextParam
+      : '/profile';
+  }, [searchParams]);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,30 +90,86 @@ function GoogleLanding() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session) router.replace('/profile');
+      if (session) router.replace(getNextPath());
     });
 
     return () => {
       cancelled = true;
       subscription.unsubscribe();
     };
-  }, [router]);
+  }, [router, getNextPath]);
 
-  const handleGoogleSignIn = async () => {
+  // Initialise et affiche le bouton officiel Google Identity Services (aucune redirection supabase.co)
+  useEffect(() => {
+    if (checking || !GOOGLE_CLIENT_ID || !gsiReady || !gsiButtonRef.current) return;
+    if (!window.google?.accounts?.id) return;
+
+    let cancelled = false;
+
+    const initGoogleButton = async () => {
+      const { rawNonce, hashedNonce } = await createNoncePair();
+      if (cancelled || !gsiButtonRef.current || !window.google?.accounts?.id) return;
+
+      rawNonceRef.current = rawNonce;
+
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        nonce: hashedNonce,
+        use_fedcm_for_prompt: true,
+        callback: async (response: { credential: string }) => {
+          setSubmitting(true);
+          setErrorMessage(null);
+
+          const { error } = await supabase.auth.signInWithIdToken({
+            provider: 'google',
+            token: response.credential,
+            nonce: rawNonceRef.current,
+          });
+
+          if (error) {
+            setErrorMessage(`${t.googleErrorPrefix} ${error.message}`);
+            setSubmitting(false);
+            return;
+          }
+
+          router.replace(getNextPath());
+          router.refresh();
+        },
+      });
+
+      const container = gsiButtonRef.current;
+      container.innerHTML = '';
+      const width = Math.min(400, Math.max(240, container.offsetWidth || 320));
+
+      window.google.accounts.id.renderButton(container, {
+        type: 'standard',
+        theme: 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        logo_alignment: 'left',
+        width,
+        locale,
+      });
+    };
+
+    initGoogleButton();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [checking, gsiReady, locale, router, getNextPath, t.googleErrorPrefix]);
+
+  // Fallback OAuth classique si NEXT_PUBLIC_GOOGLE_CLIENT_ID n'est pas encore renseigné
+  const handleFallbackGoogleSignIn = async () => {
     if (submitting) return;
     setSubmitting(true);
     setErrorMessage(null);
 
-    const nextParam = searchParams.get('next');
-    const nextPath =
-      nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')
-        ? nextParam
-        : '/profile';
-
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(getNextPath())}`,
         queryParams: {
           access_type: 'offline',
           prompt: 'select_account',
@@ -81,6 +193,15 @@ function GoogleLanding() {
 
   return (
     <main className="relative flex-1 overflow-hidden">
+      {GOOGLE_CLIENT_ID && (
+        <Script
+          src="https://accounts.google.com/gsi/client"
+          strategy="afterInteractive"
+          onLoad={() => setGsiReady(true)}
+          onReady={() => setGsiReady(true)}
+        />
+      )}
+
       {/* Halo lumineux discret en arrière-plan */}
       <div
         aria-hidden="true"
@@ -102,34 +223,46 @@ function GoogleLanding() {
 
         {/* Carte de connexion rassurante */}
         <div className="w-full bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl shadow-black/40 backdrop-blur">
-          <button
-            type="button"
-            onClick={handleGoogleSignIn}
-            disabled={submitting}
-            className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-950 font-semibold py-3.5 px-5 rounded-xl transition disabled:opacity-60 cursor-pointer shadow-lg"
-          >
-            <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+          {GOOGLE_CLIENT_ID ? (
+            <div className="w-full flex flex-col items-center">
+              <div
+                ref={gsiButtonRef}
+                className="w-full min-h-[44px] flex items-center justify-center"
               />
-              <path
-                fill="#34A853"
-                d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
-              />
-            </svg>
-            <span className="text-sm sm:text-base">
-              {submitting ? t.googleLoading : t.googleCta}
-            </span>
-          </button>
+              {submitting && (
+                <p className="mt-2.5 text-xs text-indigo-300">{t.googleLoading}</p>
+              )}
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={handleFallbackGoogleSignIn}
+              disabled={submitting}
+              className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-950 font-semibold py-3.5 px-5 rounded-xl transition disabled:opacity-60 cursor-pointer shadow-lg"
+            >
+              <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12.255 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96h-3.98v3.09C3.515 21.3 7.565 24 12.255 24z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.525 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62h-3.98a11.86 11.86 0 000 10.76l3.98-3.09z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12.255 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C18.205 1.19 15.495 0 12.255 0c-4.69 0-8.74 2.7-10.71 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+                />
+              </svg>
+              <span className="text-sm sm:text-base">
+                {submitting ? t.googleLoading : t.googleCta}
+              </span>
+            </button>
+          )}
 
           {(errorMessage || hasAuthParamError) && (
             <p className="mt-3 text-xs sm:text-sm text-center font-medium text-red-400">
