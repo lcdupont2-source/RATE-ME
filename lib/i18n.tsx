@@ -107,6 +107,12 @@ export const translations = {
       loading: 'Chargement des duels...',
       loggedOut: 'Connecte-toi avec Google pour participer aux duels.',
       googleBtn: 'Connexion Google',
+      needsPhotoTitle: 'Ajoute d’abord ta photo de profil',
+      needsPhotoDesc:
+        'Pour participer aux duels et choisir entre deux portraits, tu dois d’abord ajouter et vérifier ta propre photo de profil.',
+      needsPhotoVerifyDesc:
+        'Ta photo actuelle n’est pas encore vérifiée par selfie. Vérifie-la dans ton profil pour accéder aux duels.',
+      addPhotoBtn: 'Ajouter ma photo de profil',
       needsProfileTitle: 'Complète ton profil avant de voter',
       needsProfileDesc:
         'Indique ton genre, ton âge et tes préférences dans ton profil pour accéder aux duels de ta catégorie.',
@@ -399,6 +405,12 @@ export const translations = {
       loading: 'Loading duels...',
       loggedOut: 'Sign in with Google to join duels.',
       googleBtn: 'Sign in with Google',
+      needsPhotoTitle: 'Add your profile photo first',
+      needsPhotoDesc:
+        'To participate in duels and choose between two portraits, you must first add and verify your own profile photo.',
+      needsPhotoVerifyDesc:
+        'Your current photo is not selfie-verified yet. Verify it on your profile to access duels.',
+      addPhotoBtn: 'Add my profile photo',
       needsProfileTitle: 'Complete your profile first',
       needsProfileDesc:
         'Set your gender, age, and preferences in your profile to access duels in your category.',

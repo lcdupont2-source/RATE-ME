@@ -46,6 +46,7 @@ type SubmitDuelRow = {
 
 type DuelLoadResult =
   | { status: 'logged_out' }
+  | { status: 'needs_photo'; hasUnverifiedPhoto: boolean }
   | { status: 'needs_profile'; votesCastCount: number }
   | { status: 'error' }
   | { status: 'ok'; pairs: DuelPair[]; votesCastCount: number; reliability: number };
@@ -56,14 +57,26 @@ async function fetchDuelPool(): Promise<DuelLoadResult> {
   } = await supabase.auth.getUser();
   if (!user) return { status: 'logged_out' };
 
-  const [{ data: profileRow }, { data: rawPairs, error: pairsError }] = await Promise.all([
-    supabase
-      .from('profiles')
-      .select('gender, votes_cast_count, reliability')
-      .eq('id', user.id)
-      .single(),
-    supabase.rpc('get_duel_pairs', { p_limit: 12 }),
-  ]);
+  const [{ data: profileRow }, { data: myPhoto }, { data: rawPairs, error: pairsError }] =
+    await Promise.all([
+      supabase
+        .from('profiles')
+        .select('gender, votes_cast_count, reliability')
+        .eq('id', user.id)
+        .single(),
+      supabase
+        .from('photos')
+        .select('id, is_verified, is_active')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+      supabase.rpc('get_duel_pairs', { p_limit: 12 }),
+    ]);
+
+  if (!myPhoto || !myPhoto.is_verified || myPhoto.is_active === false) {
+    return { status: 'needs_photo', hasUnverifiedPhoto: Boolean(myPhoto && !myPhoto.is_verified) };
+  }
 
   const votesCastCount = Number(profileRow?.votes_cast_count ?? 0);
   const reliability = Number(profileRow?.reliability ?? 1);
@@ -105,6 +118,8 @@ export default function VotePage() {
   const [pair, setPair] = useState<DuelPair | null>(null);
   const [loading, setLoading] = useState(true);
   const [loggedOut, setLoggedOut] = useState(false);
+  const [needsPhoto, setNeedsPhoto] = useState(false);
+  const [hasUnverifiedPhoto, setHasUnverifiedPhoto] = useState(false);
   const [needsProfile, setNeedsProfile] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [selectedSide, setSelectedSide] = useState<'a' | 'b' | null>(null);
@@ -145,6 +160,7 @@ export default function VotePage() {
   const showPair = useCallback(
     (nextPair: DuelPair) => {
       setLoggedOut(false);
+      setNeedsPhoto(false);
       setNeedsProfile(false);
       setPair(nextPair);
       setSelectedSide(null);
@@ -170,6 +186,13 @@ export default function VotePage() {
     const pool = await fetchDuelPool();
     if (pool.status === 'logged_out') {
       setLoggedOut(true);
+      setPair(null);
+      setLoading(false);
+      return;
+    }
+    if (pool.status === 'needs_photo') {
+      setNeedsPhoto(true);
+      setHasUnverifiedPhoto(pool.hasUnverifiedPhoto);
       setPair(null);
       setLoading(false);
       return;
@@ -206,6 +229,13 @@ export default function VotePage() {
       if (cancelled) return;
       if (pool.status === 'logged_out') {
         setLoggedOut(true);
+        setPair(null);
+        setLoading(false);
+        return;
+      }
+      if (pool.status === 'needs_photo') {
+        setNeedsPhoto(true);
+        setHasUnverifiedPhoto(pool.hasUnverifiedPhoto);
         setPair(null);
         setLoading(false);
         return;
@@ -368,6 +398,26 @@ export default function VotePage() {
           className="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
         >
           {t.googleBtn}
+        </Link>
+      </div>
+    );
+  }
+
+  if (needsPhoto) {
+    return (
+      <div className="max-w-md mx-auto text-center py-16 px-5 space-y-4">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-950/70 border border-indigo-800/60 flex items-center justify-center text-2xl">
+          📸
+        </div>
+        <p className="text-lg font-semibold text-white">{t.needsPhotoTitle}</p>
+        <p className="text-sm text-slate-400 leading-relaxed">
+          {hasUnverifiedPhoto ? t.needsPhotoVerifyDesc : t.needsPhotoDesc}
+        </p>
+        <Link
+          href="/profile"
+          className="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
+        >
+          {t.addPhotoBtn}
         </Link>
       </div>
     );
