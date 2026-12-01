@@ -1,10 +1,11 @@
-﻿// PAGE DUELS : design smartphone-first (portrait haut vs portrait bas sans scroll) + Glicko-2
+﻿// PAGE DUELS : design smartphone-first (portrait haut vs portrait bas sans scroll) — FR/EN
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { REQUIRED_DUELS_QUOTA, reliabilityTo100 } from '@/lib/glicko';
+import { useLanguage, translations } from '@/lib/i18n';
 
 type DuelPhoto = {
   id: string;
@@ -43,18 +44,10 @@ type SubmitDuelRow = {
   new_reliability: number | string;
 };
 
-const REPORT_REASONS = [
-  { value: 'not_a_person', label: 'Ne correspond pas à une personne' },
-  { value: 'nudity', label: 'Nudité' },
-  { value: 'violence', label: 'Contenu violent' },
-  { value: 'age', label: 'Âge (personne mineure)' },
-  { value: 'other', label: 'Autre raison' },
-];
-
 type DuelLoadResult =
   | { status: 'logged_out' }
   | { status: 'needs_profile'; votesCastCount: number }
-  | { status: 'error'; message: string }
+  | { status: 'error' }
   | { status: 'ok'; pairs: DuelPair[]; votesCastCount: number; reliability: number };
 
 async function fetchDuelPool(): Promise<DuelLoadResult> {
@@ -81,7 +74,7 @@ async function fetchDuelPool(): Promise<DuelLoadResult> {
 
   if (pairsError) {
     console.error(pairsError);
-    return { status: 'error', message: 'Erreur lors du chargement des duels.' };
+    return { status: 'error' };
   }
 
   const pairs: DuelPair[] = ((rawPairs ?? []) as RawDuelPairRow[]).map((row) => ({
@@ -106,6 +99,9 @@ async function fetchDuelPool(): Promise<DuelLoadResult> {
 }
 
 export default function VotePage() {
+  const { locale } = useLanguage();
+  const t = translations[locale].vote;
+
   const [pair, setPair] = useState<DuelPair | null>(null);
   const [loading, setLoading] = useState(true);
   const [loggedOut, setLoggedOut] = useState(false);
@@ -187,7 +183,7 @@ export default function VotePage() {
     }
     if (pool.status === 'error') {
       setPair(null);
-      setMessage(pool.message);
+      setMessage(t.loadError);
       setLoading(false);
       return;
     }
@@ -202,7 +198,7 @@ export default function VotePage() {
       return;
     }
     showPair(pick);
-  }, [showPair]);
+  }, [showPair, t.loadError]);
 
   useEffect(() => {
     let cancelled = false;
@@ -223,7 +219,7 @@ export default function VotePage() {
       }
       if (pool.status === 'error') {
         setPair(null);
-        setMessage(pool.message);
+        setMessage(t.loadError);
         setLoading(false);
         return;
       }
@@ -243,7 +239,7 @@ export default function VotePage() {
     return () => {
       cancelled = true;
     };
-  }, [showPair]);
+  }, [showPair, t.loadError]);
 
   const handleChoose = useCallback(
     async (side: 'a' | 'b') => {
@@ -268,7 +264,7 @@ export default function VotePage() {
           loadNextPair();
           return;
         }
-        setMessage(`Erreur : ${error.message}`);
+        setMessage(error.message);
         return;
       }
 
@@ -280,9 +276,9 @@ export default function VotePage() {
         setReliability(newRel);
 
         if (nextVotes === prevVotes) {
-          showToast('Clic trop rapide ou répétitif — vote neutralisé', 'warn');
+          showToast(t.spamToast, 'warn');
         } else if (nextVotes === REQUIRED_DUELS_QUOTA) {
-          showToast('🎉 15 duels atteints ! Tes statistiques sont débloquées.', 'info');
+          showToast(t.unlockedToast, 'info');
         }
       }
 
@@ -291,10 +287,9 @@ export default function VotePage() {
         loadNextPair();
       }, 150);
     },
-    [pair, submitting, votesCastCount, loadNextPair, showToast]
+    [pair, submitting, votesCastCount, loadNextPair, showToast, t.spamToast, t.unlockedToast]
   );
 
-  // Raccourcis clavier (desktop) : Haut / Gauche / A / 1 -> Photo A, Bas / Droite / B / 2 -> Photo B
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -342,7 +337,7 @@ export default function VotePage() {
 
     if (error && error.code !== '23505') {
       setReportTarget(null);
-      setMessage(`Erreur lors du signalement : ${error.message}`);
+      setMessage(error.message);
       return;
     }
 
@@ -360,21 +355,19 @@ export default function VotePage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64 text-slate-400 text-sm">
-        Chargement des duels...
-      </div>
+      <div className="flex justify-center items-center h-64 text-slate-400 text-sm">{t.loading}</div>
     );
   }
 
   if (loggedOut) {
     return (
       <div className="max-w-md mx-auto text-center py-16 px-4 space-y-4">
-        <p className="text-base text-slate-300">Connecte-toi avec Google pour participer aux duels.</p>
+        <p className="text-base text-slate-300">{t.loggedOut}</p>
         <Link
           href="/"
           className="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
         >
-          Connexion Google
+          {t.googleBtn}
         </Link>
       </div>
     );
@@ -383,16 +376,13 @@ export default function VotePage() {
   if (needsProfile) {
     return (
       <div className="max-w-md mx-auto text-center py-16 px-4 space-y-4">
-        <p className="text-lg font-semibold text-white">Complète ton profil avant de voter</p>
-        <p className="text-sm text-slate-400">
-          Indique ton genre et tes préférences dans ton profil pour accéder aux duels de ta
-          catégorie.
-        </p>
+        <p className="text-lg font-semibold text-white">{t.needsProfileTitle}</p>
+        <p className="text-sm text-slate-400">{t.needsProfileDesc}</p>
         <Link
           href="/profile"
           className="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
         >
-          Compléter mon profil
+          {t.completeProfileBtn}
         </Link>
       </div>
     );
@@ -409,29 +399,26 @@ export default function VotePage() {
               onClick={loadNextPair}
               className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition cursor-pointer"
             >
-              Réessayer
+              {t.retry}
             </button>
           </>
         ) : (
           <>
-            <p className="text-lg font-semibold text-white">Plus aucun duel disponible</p>
-            <p className="text-sm text-slate-400">
-              Tu as jugé tous les duels de photos vérifiées disponibles dans ta catégorie. Reviens
-              bientôt ou consulte ton classement !
-            </p>
+            <p className="text-lg font-semibold text-white">{t.emptyTitle}</p>
+            <p className="text-sm text-slate-400">{t.emptyDesc}</p>
             <div className="flex justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={loadNextPair}
                 className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-200 text-sm font-medium rounded-xl transition cursor-pointer"
               >
-                Actualiser
+                {t.refresh}
               </button>
               <Link
                 href="/profile"
                 className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
               >
-                Mon profil
+                {t.myProfile}
               </Link>
             </div>
           </>
@@ -465,11 +452,10 @@ export default function VotePage() {
       >
         <img
           src={cardPhoto.image_url}
-          alt={side === 'a' ? 'Portrait du haut' : 'Portrait du bas'}
+          alt={side === 'a' ? 'Portrait A' : 'Portrait B'}
           className="w-full h-full object-cover object-[center_20%]"
         />
 
-        {/* Actions discrètes en haut à droite */}
         <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
           <button
             type="button"
@@ -477,7 +463,7 @@ export default function VotePage() {
               e.stopPropagation();
               setZoomUrl(cardPhoto.image_url);
             }}
-            aria-label="Agrandir la photo"
+            aria-label={t.zoomAria}
             className="w-8 h-8 flex items-center justify-center bg-black/60 hover:bg-black/85 text-white text-xs rounded-full backdrop-blur-xs transition cursor-pointer"
           >
             🔍
@@ -489,7 +475,7 @@ export default function VotePage() {
               setReportTarget(cardPhoto);
               setReportReason(null);
             }}
-            aria-label="Signaler cette photo"
+            aria-label={t.reportAria}
             className="w-8 h-8 flex items-center justify-center bg-black/60 hover:bg-red-600 text-white text-xs rounded-full backdrop-blur-xs transition cursor-pointer"
           >
             🚩
@@ -502,13 +488,13 @@ export default function VotePage() {
           <div className="min-w-0">
             <p className="text-base sm:text-lg font-semibold text-white drop-shadow truncate">
               {cardPhoto.is_public && cardPhoto.pseudo
-                ? `${cardPhoto.pseudo}${cardPhoto.age ? `, ${cardPhoto.age} ans` : ''}`
-                : 'Profil anonyme'}
+                ? `${cardPhoto.pseudo}${cardPhoto.age ? `, ${cardPhoto.age} ${t.yearsOld}` : ''}`
+                : t.anonymous}
             </p>
-            <p className="text-[11px] text-emerald-300 font-medium">✓ Vérifié</p>
+            <p className="text-[11px] text-emerald-300 font-medium">{t.verified}</p>
           </div>
           <span className="shrink-0 px-3 py-1 rounded-full bg-indigo-600/90 group-hover:bg-indigo-500 text-white text-xs font-semibold shadow">
-            Choisir
+            {t.choose}
           </span>
         </div>
       </div>
@@ -517,17 +503,17 @@ export default function VotePage() {
 
   return (
     <div className="h-[calc(100dvh-7rem)] sm:h-auto max-w-4xl mx-auto px-2.5 sm:px-4 pt-2 pb-2 sm:py-6 w-full flex flex-col overflow-hidden sm:overflow-visible">
-      {/* Bandeau compact : quota 15 duels + fiabilité */}
       <div className="shrink-0 mb-2 sm:mb-5 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 sm:p-3.5 flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center justify-between text-[11px] sm:text-xs gap-2">
             <span className="font-medium text-slate-200 truncate">
               {unlocked
-                ? `🎉 Stats débloquées (${votesCastCount} duels)`
-                : `Stats : ${votesCastCount} / ${REQUIRED_DUELS_QUOTA} duels`}
+                ? t.statsUnlocked(votesCastCount)
+                : t.statsProgress(votesCastCount, REQUIRED_DUELS_QUOTA)}
             </span>
             <span className="shrink-0 text-slate-400">
-              Fiabilité <strong className="text-indigo-400">{reliabilityTo100(reliability)}%</strong>
+              {t.reliability}{' '}
+              <strong className="text-indigo-400">{reliabilityTo100(reliability)}%</strong>
             </span>
           </div>
           {!unlocked && (
@@ -545,19 +531,17 @@ export default function VotePage() {
             href="/profile"
             className="shrink-0 px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition"
           >
-            Mon rang
+            {t.myRank}
           </Link>
         )}
       </div>
 
-      {/* Consigne discrète sur desktop uniquement (sur smartphone tout l'écran est dédié aux 2 portraits) */}
       <p className="hidden sm:block text-center text-xs text-slate-400 mb-3">
-        Fie-toi à ta première impression · Touche un portrait ou utilise{' '}
+        {t.desktopHint}{' '}
         <kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">←</kbd>{' '}
         <kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">→</kbd>
       </p>
 
-      {/* Arène de duel : HAUT vs BAS sur smartphone (sans scroll), CÔTE À CÔTE sur desktop */}
       <div className="flex-1 min-h-0 grid grid-rows-2 sm:grid-rows-1 sm:grid-cols-2 gap-2 sm:gap-4 relative">
         {renderCard(pair.a, 'a')}
         {renderCard(pair.b, 'b')}
@@ -567,7 +551,6 @@ export default function VotePage() {
         </div>
       </div>
 
-      {/* Toast flottant (ne décale jamais la mise en page smartphone) */}
       {toast && (
         <div
           className={`fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full text-xs font-medium shadow-xl border backdrop-blur ${
@@ -580,9 +563,7 @@ export default function VotePage() {
         </div>
       )}
 
-      {message && (
-        <p className="shrink-0 mt-2 text-center text-xs text-red-400">{message}</p>
-      )}
+      {message && <p className="shrink-0 mt-2 text-center text-xs text-red-400">{message}</p>}
 
       {zoomUrl && (
         <div
@@ -591,7 +572,7 @@ export default function VotePage() {
         >
           <img
             src={zoomUrl}
-            alt="Photo agrandie"
+            alt="Zoom"
             className="max-w-full max-h-full object-contain rounded-lg"
           />
           <button
@@ -613,11 +594,11 @@ export default function VotePage() {
             onClick={(e) => e.stopPropagation()}
             className="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl p-6 w-full max-w-sm shadow-xl"
           >
-            <h2 className="text-lg font-bold mb-1 text-white">Signaler cette photo</h2>
-            <p className="text-sm text-slate-400 mb-4">Pourquoi signales-tu cette photo ?</p>
+            <h2 className="text-lg font-bold mb-1 text-white">{t.reportTitle}</h2>
+            <p className="text-sm text-slate-400 mb-4">{t.reportSubtitle}</p>
 
             <div className="space-y-2 mb-6">
-              {REPORT_REASONS.map((reason) => (
+              {t.reportReasons.map((reason) => (
                 <label
                   key={reason.value}
                   className={`flex items-center gap-3 border rounded-xl px-3 py-2.5 cursor-pointer transition ${
@@ -645,7 +626,7 @@ export default function VotePage() {
                 onClick={() => setReportTarget(null)}
                 className="flex-1 py-2.5 border border-slate-700 rounded-xl text-slate-300 hover:bg-slate-800 transition cursor-pointer"
               >
-                Annuler
+                {t.cancel}
               </button>
               <button
                 type="button"
@@ -653,7 +634,7 @@ export default function VotePage() {
                 disabled={!reportReason || reporting}
                 className="flex-1 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-500 disabled:opacity-50 transition cursor-pointer"
               >
-                {reporting ? 'Envoi...' : 'Signaler'}
+                {reporting ? t.sending : t.reportBtn}
               </button>
             </div>
           </div>

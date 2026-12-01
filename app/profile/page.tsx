@@ -1,4 +1,4 @@
-﻿// PAGE PROFIL : photo verifiee par selfie en direct, infos, stats Glicko-2 (quota 15 duels) et fiabilite
+﻿// PAGE PROFIL : photo vérifiée par selfie en direct, infos, classement relatif et RGPD (FR/EN)
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
@@ -10,6 +10,7 @@ import AttractivenessCurve from '@/components/profile/AttractivenessCurve';
 import SelfieVerificationModal from '@/components/profile/SelfieVerificationModal';
 import { compressImage } from '@/lib/compressImage';
 import { REQUIRED_DUELS_QUOTA, reliabilityTo100 } from '@/lib/glicko';
+import { useLanguage, translations } from '@/lib/i18n';
 
 type GlickoStatsRow = {
   photo_id: string | null;
@@ -51,29 +52,6 @@ type PendingPhoto = {
   blob: Blob;
   extension: string;
   previewUrl: string;
-};
-
-const GENDER_OPTIONS = [
-  { value: 'homme', label: 'Homme' },
-  { value: 'femme', label: 'Femme' },
-];
-
-const PREFERENCE_OPTIONS = [
-  { value: 'femme', label: 'Femmes' },
-  { value: 'homme', label: 'Hommes' },
-  { value: 'tous', label: 'Tout le monde' },
-];
-
-const PREFERENCE_HELP: Record<string, string> = {
-  femme: 'Tu votes sur des duels de femmes, et seules des femmes votent sur ta photo.',
-  homme: 'Tu votes sur des duels d\u2019hommes, et seuls des hommes votent sur ta photo.',
-  tous: 'Tu votes sur tous les duels, et tout le monde peut voter sur ta photo.',
-};
-
-const PREFERENCE_SHORT: Record<string, string> = {
-  femme: 'femmes uniquement',
-  homme: 'hommes uniquement',
-  tous: 'tout le monde',
 };
 
 function OptionGroup({
@@ -134,7 +112,9 @@ async function fetchProfileData(): Promise<ProfileFetchResult> {
   const [{ data: profileRow }, { data: photoRow }, { data: statsData }] = await Promise.all([
     supabase
       .from('profiles')
-      .select('pseudo, age, is_public, gender, rate_gender, rated_by_gender, reliability, votes_cast_count')
+      .select(
+        'pseudo, age, is_public, gender, rate_gender, rated_by_gender, reliability, votes_cast_count'
+      )
       .eq('id', user.id)
       .single(),
     supabase
@@ -173,7 +153,8 @@ async function fetchProfileData(): Promise<ProfileFetchResult> {
       photo_id: photoRow?.id ?? null,
       photo_url: photoRow?.image_url ?? null,
       is_verified: Boolean(photoRow?.is_verified ?? statsRow?.is_verified ?? false),
-      rating: statsRow?.rating !== null && statsRow?.rating !== undefined ? Number(statsRow.rating) : null,
+      rating:
+        statsRow?.rating !== null && statsRow?.rating !== undefined ? Number(statsRow.rating) : null,
       rd: statsRow?.rd !== null && statsRow?.rd !== undefined ? Number(statsRow.rd) : null,
       duels_count: Number(statsRow?.duels_count ?? 0),
       wins_count:
@@ -197,6 +178,21 @@ async function fetchProfileData(): Promise<ProfileFetchResult> {
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { locale } = useLanguage();
+  const t = translations[locale].profile;
+  const tv = translations[locale].vote;
+
+  const genderOptions = [
+    { value: 'homme', label: t.man },
+    { value: 'femme', label: t.woman },
+  ];
+
+  const preferenceOptions = [
+    { value: 'femme', label: t.women },
+    { value: 'homme', label: t.men },
+    { value: 'tous', label: t.everyone },
+  ];
+
   const [profile, setProfile] = useState<ProfileData | null>(null);
   const [pseudoInput, setPseudoInput] = useState('');
   const [ageInput, setAgeInput] = useState('');
@@ -264,17 +260,17 @@ export default function ProfilePage() {
 
     const ageValue = parseInt(ageInput, 10);
     if (isNaN(ageValue) || ageValue < 16 || ageValue > 120) {
-      setMessage('Tu dois avoir au moins 16 ans (âge entre 16 et 120).');
+      setMessage(t.msgAgeInvalid);
       return;
     }
 
     if (!pseudoInput.trim()) {
-      setMessage('Merci de choisir un pseudo.');
+      setMessage(t.msgPseudoRequired);
       return;
     }
 
     if (!genderInput) {
-      setMessage("Merci d'indiquer si tu es un homme ou une femme.");
+      setMessage(t.msgGenderRequired);
       return;
     }
 
@@ -297,16 +293,16 @@ export default function ProfilePage() {
     setSaving(false);
 
     if (error) {
-      setMessage(`Erreur : ${error.message}`);
+      setMessage(error.message);
       return;
     }
 
     if (!data || data.length === 0) {
-      setMessage("Rien n'a été enregistré : profil introuvable ou modification bloquée.");
+      setMessage(t.msgSaveBlocked);
       return;
     }
 
-    setMessage('Profil mis à jour.');
+    setMessage(t.msgProfileUpdated);
     loadProfile();
   };
 
@@ -321,22 +317,17 @@ export default function ProfilePage() {
     setShowInfoForm(false);
   };
 
-  const handleChangePhotoClick = () => {
-    setShowPhotoWarning(true);
-  };
-
-  // Étape 1 : l'utilisateur choisit sa photo -> compression locale -> ouverture obligatoire de la vérification selfie
   const handlePhotoSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file || !profile) return;
 
     if (!file.type.startsWith('image/')) {
-      setMessage('Merci de choisir une image.');
+      setMessage(t.msgImageType);
       return;
     }
     if (file.size > 20 * 1024 * 1024) {
-      setMessage('Image trop lourde (20 Mo maximum avant compression).');
+      setMessage(t.msgImageTooBigRaw);
       return;
     }
 
@@ -347,7 +338,7 @@ export default function ProfilePage() {
       const compressed = await compressImage(file);
       if (compressed.blob.size > 5 * 1024 * 1024) {
         setUploadingPhoto(false);
-        setMessage('Image encore trop lourde après compression (5 Mo maximum).');
+        setMessage(t.msgImageTooBigCompressed);
         return;
       }
 
@@ -358,13 +349,12 @@ export default function ProfilePage() {
         previewUrl,
       });
     } catch {
-      setMessage("Impossible de préparer l'image. Essaie une autre photo.");
+      setMessage(t.msgImagePrepFail);
     } finally {
       setUploadingPhoto(false);
     }
   };
 
-  // Étape 2 : uniquement appelée une fois que le selfie en direct a validé l'identité (distance < 0.55)
   const handleVerifiedUpload = async () => {
     if (!pendingPhoto || !profile) return;
 
@@ -377,7 +367,7 @@ export default function ProfilePage() {
     if (!user) return;
 
     setUploadingPhoto(true);
-    setMessage('Identité confirmée ! Envoi de ta photo vérifiée...');
+    setMessage(t.msgUploadingVerified);
 
     const filePath = `${user.id}/${Date.now()}.${extension}`;
 
@@ -387,7 +377,7 @@ export default function ProfilePage() {
 
     if (uploadError) {
       setUploadingPhoto(false);
-      setMessage(`Erreur d'envoi : ${uploadError.message}`);
+      setMessage(uploadError.message);
       return;
     }
 
@@ -406,7 +396,7 @@ export default function ProfilePage() {
     if (insertError || !inserted) {
       await supabase.storage.from('photos').remove([filePath]);
       setUploadingPhoto(false);
-      setMessage(`Erreur : ${insertError ? insertError.message : 'photo non enregistrée.'}`);
+      setMessage(insertError ? insertError.message : t.msgImagePrepFail);
       return;
     }
 
@@ -421,9 +411,7 @@ export default function ProfilePage() {
         await supabase.from('photos').delete().eq('id', inserted.id);
         await supabase.storage.from('photos').remove([filePath]);
         setUploadingPhoto(false);
-        setMessage(
-          `Erreur : l'ancienne photo n'a pas pu être remplacée. ${deleteError ? deleteError.message : ''}`
-        );
+        setMessage(deleteError ? deleteError.message : t.msgSaveBlocked);
         return;
       }
 
@@ -438,11 +426,7 @@ export default function ProfilePage() {
     }
 
     setUploadingPhoto(false);
-    setMessage(
-      oldPhotoId
-        ? 'Photo vérifiée et mise à jour ! Ton score Glicko-2 repart à 1500.'
-        : 'Photo vérifiée et ajoutée aux duels !'
-    );
+    setMessage(oldPhotoId ? t.msgPhotoReplaced : t.msgPhotoAdded);
     loadProfile();
   };
 
@@ -464,7 +448,7 @@ export default function ProfilePage() {
     if (error || !deleted || deleted.length === 0) {
       setDeletingPhoto(false);
       setShowDeleteConfirm(false);
-      setMessage(`Erreur lors de la suppression : ${error ? error.message : 'action refusée.'}`);
+      setMessage(error ? error.message : t.msgSaveBlocked);
       return;
     }
 
@@ -479,11 +463,10 @@ export default function ProfilePage() {
 
     setDeletingPhoto(false);
     setShowDeleteConfirm(false);
-    setMessage('Ta photo de profil a bien été supprimée.');
+    setMessage(t.msgPhotoDeleted);
     loadProfile();
   };
 
-  // RGPD : effacement définitif du compte, des photos Storage et de toutes les données
   const handleDeleteAccount = async () => {
     if (deletingAccount) return;
     setDeletingAccount(true);
@@ -497,19 +480,17 @@ export default function ProfilePage() {
       return;
     }
 
-    // 1. Supprime tous les fichiers du dossier utilisateur dans Storage
     const { data: files } = await supabase.storage.from('photos').list(user.id);
     if (files && files.length > 0) {
       const paths = files.map((f) => `${user.id}/${f.name}`);
       await supabase.storage.from('photos').remove(paths);
     }
 
-    // 2. Efface définitivement le compte et toutes ses données en base (cascade)
     const { error } = await supabase.rpc('delete_my_account');
     if (error) {
       setDeletingAccount(false);
       setShowDeleteAccountConfirm(false);
-      setMessage(`Erreur lors de la suppression du compte : ${error.message}`);
+      setMessage(error.message);
       return;
     }
 
@@ -519,18 +500,22 @@ export default function ProfilePage() {
   };
 
   if (loading) {
-    return <div className="flex justify-center items-center h-64 text-slate-400">Chargement...</div>;
+    return (
+      <div className="flex justify-center items-center h-64 text-slate-400 text-sm">
+        {t.loading}
+      </div>
+    );
   }
 
   if (!profile) {
     return (
       <div className="max-w-md mx-auto text-center py-16 px-4 space-y-4">
-        <p className="text-slate-300">Connecte-toi avec Google pour voir ton profil.</p>
+        <p className="text-slate-300">{t.loggedOut}</p>
         <Link
           href="/"
-          className="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-lg transition"
+          className="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
         >
-          Connexion Google
+          {t.googleBtn}
         </Link>
       </div>
     );
@@ -541,18 +526,18 @@ export default function ProfilePage() {
 
   return (
     <div className="max-w-md mx-auto py-6 sm:py-10 px-4 text-slate-100 w-full">
-      <h1 className="text-xl sm:text-2xl font-bold mb-5 text-center text-white">Mon profil</h1>
+      <h1 className="text-xl sm:text-2xl font-bold mb-5 text-center text-white">{t.title}</h1>
 
-      <div className="relative w-48 h-48 mx-auto mb-4">
+      <div className="relative w-44 h-44 sm:w-48 sm:h-48 mx-auto mb-4">
         {profile.photo_url ? (
           <img
             src={profile.photo_url}
-            alt="Ma photo"
-            className="w-48 h-48 object-cover rounded-full shadow-lg ring-2 ring-slate-800"
+            alt={t.title}
+            className="w-full h-full object-cover rounded-full shadow-lg ring-2 ring-slate-800"
           />
         ) : (
-          <div className="w-48 h-48 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 text-sm">
-            Aucune photo
+          <div className="w-full h-full rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 text-sm">
+            {t.noPhoto}
           </div>
         )}
 
@@ -564,15 +549,14 @@ export default function ProfilePage() {
                 : 'bg-amber-950/90 border-amber-600 text-amber-300'
             }`}
           >
-            {profile.is_verified ? '✓ Vérifiée' : 'Non vérifiée'}
+            {profile.is_verified ? t.verifiedBadge : t.unverifiedBadge}
           </span>
         )}
       </div>
 
       {profile.photo_url && !profile.is_verified && (
         <div className="mb-4 bg-amber-950/40 border border-amber-800/70 rounded-xl p-3 text-xs text-amber-200 text-center">
-          Ta photo actuelle n&apos;est pas vérifiée par selfie et n&apos;apparaît pas encore dans les
-          duels. Clique sur « Changer ma photo » pour la valider par selfie en direct.
+          {t.unverifiedNotice}
         </div>
       )}
 
@@ -580,15 +564,15 @@ export default function ProfilePage() {
         <div className="inline-flex items-center justify-center gap-2">
           <button
             type="button"
-            onClick={handleChangePhotoClick}
+            onClick={() => setShowPhotoWarning(true)}
             disabled={uploadingPhoto || deletingPhoto}
-            className="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-lg hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer"
+            className="px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer"
           >
             {uploadingPhoto
-              ? 'Traitement en cours...'
+              ? t.processing
               : profile.photo_url
-              ? 'Changer & vérifier ma photo'
-              : 'Ajouter & vérifier ma photo'}
+              ? t.changePhoto
+              : t.addPhoto}
           </button>
 
           {profile.photo_id && (
@@ -596,9 +580,9 @@ export default function ProfilePage() {
               type="button"
               onClick={() => setShowDeleteConfirm(true)}
               disabled={uploadingPhoto || deletingPhoto}
-              title="Supprimer ma photo de profil"
-              aria-label="Supprimer ma photo de profil"
-              className="p-2 bg-slate-900 border border-slate-700 text-slate-400 hover:text-red-400 hover:border-red-800/80 hover:bg-red-950/40 rounded-lg disabled:opacity-50 transition cursor-pointer"
+              title={t.deletePhotoAria}
+              aria-label={t.deletePhotoAria}
+              className="p-2.5 bg-slate-900 border border-slate-700 text-slate-400 hover:text-red-400 hover:border-red-800/80 hover:bg-red-950/40 rounded-xl disabled:opacity-50 transition cursor-pointer"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -627,70 +611,66 @@ export default function ProfilePage() {
           className="hidden"
         />
         <p className="text-xs text-slate-400 mt-2">
-          {profile.photo_url
-            ? 'Vérification selfie requise · Remplacer ta photo réinitialise ton score.'
-            : 'Un selfie en direct (jamais enregistré) confirme ton identité.'}
+          {profile.photo_url ? t.replaceHint : t.addHint}
         </p>
       </div>
 
       {showInfoForm ? (
         <>
           <div className="mb-4">
-            <label className="block text-sm font-medium text-slate-200 mb-2">Pseudo</label>
+            <label className="block text-sm font-medium text-slate-200 mb-2">{t.pseudoLabel}</label>
             <input
               type="text"
               value={pseudoInput}
               onChange={(e) => setPseudoInput(e.target.value)}
-              placeholder="Ton pseudo"
+              placeholder={t.pseudoPlaceholder}
               maxLength={30}
-              className="w-full bg-slate-900 border border-slate-700 text-white placeholder-slate-400 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500"
+              className="w-full bg-slate-900 border border-slate-700 text-white placeholder-slate-400 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-500"
             />
           </div>
 
           <div className="mb-4">
-            <label className="block text-sm font-medium text-slate-200 mb-2">Âge</label>
+            <label className="block text-sm font-medium text-slate-200 mb-2">{t.ageLabel}</label>
             <input
               type="number"
               value={ageInput}
               onChange={(e) => setAgeInput(e.target.value)}
-              placeholder="Ton âge"
-              className="w-full bg-slate-900 border border-slate-700 text-white placeholder-slate-400 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500"
+              placeholder={t.agePlaceholder}
+              className="w-full bg-slate-900 border border-slate-700 text-white placeholder-slate-400 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-indigo-500"
             />
           </div>
 
-          <div className="mb-4 bg-slate-900 border border-slate-800 rounded-lg p-4 space-y-4">
+          <div className="mb-4 bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
             <div>
-              <p className="text-sm font-medium text-slate-200 mb-2">Je suis</p>
-              <OptionGroup options={GENDER_OPTIONS} value={genderInput} onChange={setGenderInput} />
+              <p className="text-sm font-medium text-slate-200 mb-2">{t.iAm}</p>
+              <OptionGroup options={genderOptions} value={genderInput} onChange={setGenderInput} />
             </div>
 
             <div>
-              <p className="text-sm font-medium text-slate-200 mb-2">Catégorie de duels</p>
+              <p className="text-sm font-medium text-slate-200 mb-2">{t.duelCategory}</p>
               <OptionGroup
-                options={PREFERENCE_OPTIONS}
+                options={preferenceOptions}
                 value={preferenceInput}
                 onChange={setPreferenceInput}
               />
-              <p className="text-xs text-slate-400 mt-2">{PREFERENCE_HELP[preferenceInput]}</p>
+              <p className="text-xs text-slate-400 mt-2">{t.prefHelp[preferenceInput]}</p>
             </div>
           </div>
 
-          <div className="mb-6 flex items-center justify-between bg-slate-900 border border-slate-800 rounded-lg p-4">
+          <div className="mb-6 flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl p-4">
             <div>
               <p className="text-sm font-medium text-slate-200">
-                {isPublicInput ? '🌍 Profil public' : '🔒 Profil anonyme'}
+                {isPublicInput ? t.publicProfile : t.anonProfile}
               </p>
               <p className="text-xs text-slate-400 mt-1">
-                {isPublicInput
-                  ? 'Les autres voient ton pseudo et ton âge pendant les duels.'
-                  : 'Les autres ne voient ni ton pseudo ni ton âge, seulement ta photo.'}
+                {isPublicInput ? t.publicDesc : t.anonDesc}
               </p>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={isPublicInput}
-              aria-label="Basculer entre profil public et anonyme"
+              aria-label={t.toggleAria}
               onClick={() => setIsPublicInput(!isPublicInput)}
               className={`ml-4 shrink-0 w-12 h-7 rounded-full transition relative cursor-pointer ${
                 isPublicInput ? 'bg-indigo-600' : 'bg-slate-700'
@@ -709,9 +689,9 @@ export default function ProfilePage() {
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="w-full py-3 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer"
+              className="w-full py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-500 disabled:opacity-50 transition cursor-pointer"
             >
-              {saving ? 'Enregistrement...' : 'Enregistrer'}
+              {saving ? t.saving : t.save}
             </button>
 
             {infoComplete && (
@@ -720,7 +700,7 @@ export default function ProfilePage() {
                 onClick={closeInfoForm}
                 className="w-full text-sm text-slate-400 hover:text-slate-200 transition cursor-pointer"
               >
-                Annuler
+                {t.cancel}
               </button>
             )}
           </div>
@@ -728,19 +708,19 @@ export default function ProfilePage() {
       ) : (
         <div className="mb-6 text-center">
           <p className="text-xl font-semibold text-white">
-            {profile.pseudo}, {profile.age} ans
+            {profile.pseudo}, {profile.age} {tv.yearsOld}
           </p>
           <p className="text-sm text-slate-300 mt-1">
-            {profile.gender === 'homme' ? 'Homme' : 'Femme'} &middot; Duels :{' '}
-            {PREFERENCE_SHORT[profile.preference]} &middot;{' '}
-            {profile.is_public ? 'Profil public' : 'Profil anonyme'}
+            {profile.gender === 'homme' ? t.man : t.woman} &middot; {t.duelsLabel} :{' '}
+            {t.prefShort[profile.preference]} &middot;{' '}
+            {profile.is_public ? t.publicShort : t.anonShort}
           </p>
           <button
             type="button"
             onClick={() => setShowInfoForm(true)}
             className="mt-2 text-sm text-indigo-400 hover:text-indigo-300 underline cursor-pointer"
           >
-            Modifier mes informations
+            {t.editInfo}
           </button>
         </div>
       )}
@@ -769,13 +749,13 @@ export default function ProfilePage() {
         isUnlocked={profile.is_unlocked}
       />
 
-      <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 mt-4 space-y-4">
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 mt-4 space-y-4">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-slate-200">Ta fiabilité de votant</span>
+          <span className="text-sm font-medium text-slate-200">{t.voterReliabilityTitle}</span>
           <button
             type="button"
             onClick={() => setShowReliabilityHelp(!showReliabilityHelp)}
-            aria-label="Explication de la fiabilité de votant"
+            aria-label={t.reliabilityAria}
             className="w-5 h-5 rounded-full bg-slate-700 text-slate-200 text-xs font-bold hover:bg-indigo-600 hover:text-white transition cursor-pointer"
           >
             ?
@@ -783,23 +763,21 @@ export default function ProfilePage() {
         </div>
 
         {showReliabilityHelp && (
-          <div className="text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-lg p-3 leading-relaxed space-y-2">
+          <div className="text-xs text-slate-300 bg-slate-950 border border-slate-800 rounded-xl p-3 leading-relaxed space-y-2">
             <p>
-              <span className="font-semibold text-white">Fiabilité Glicko-2 :</span> plus tes choix
-              en duels sont cohérents avec le consensus établi, plus ton poids de vote augmente
-              (jusqu&apos;à 2×). Des clics aléatoires ou trolls font baisser ton poids. Un nouveau
-              compte démarre à 50 / 100.
+              <span className="font-semibold text-white">{t.reliabilityHelp1Title}</span>{' '}
+              {t.reliabilityHelp1Body}
             </p>
             <p>
-              <span className="font-semibold text-white">Quota de duels :</span> il faut voter sur
-              au moins {profile.quota_required} duels pour débloquer les statistiques de ta photo.
+              <span className="font-semibold text-white">{t.reliabilityHelp2Title}</span>{' '}
+              {t.reliabilityHelp2Body(profile.quota_required)}
             </p>
           </div>
         )}
 
         <div>
           <div className="flex justify-between items-baseline mb-2">
-            <span className="text-sm text-slate-400">Fiabilité</span>
+            <span className="text-sm text-slate-400">{t.reliabilityLabel}</span>
             <span className="text-2xl font-bold text-indigo-400">{reliability100} / 100</span>
           </div>
           <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
@@ -811,7 +789,7 @@ export default function ProfilePage() {
         </div>
 
         <div className="flex justify-between items-baseline pt-1 border-t border-slate-800">
-          <span className="text-sm text-slate-400">Duels votés</span>
+          <span className="text-sm text-slate-400">{t.duelsVoted}</span>
           <span className="text-xl font-semibold text-slate-100">{profile.votes_cast_count}</span>
         </div>
       </div>
@@ -819,10 +797,8 @@ export default function ProfilePage() {
       {/* Contrôle RGPD : suppression complète du compte et des données */}
       <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 mt-6 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold text-slate-200">Confidentialité &amp; RGPD</p>
-          <p className="text-[11px] text-slate-400 mt-0.5">
-            Efface définitivement ta photo, tes votes et ton compte.
-          </p>
+          <p className="text-xs font-semibold text-slate-200">{t.gdprTitle}</p>
+          <p className="text-[11px] text-slate-400 mt-0.5">{t.gdprDesc}</p>
         </div>
         <button
           type="button"
@@ -830,7 +806,7 @@ export default function ProfilePage() {
           disabled={deletingAccount}
           className="shrink-0 px-3 py-1.5 text-xs font-medium text-red-400 border border-red-900/80 bg-red-950/30 hover:bg-red-950/70 rounded-lg transition cursor-pointer"
         >
-          Supprimer mes données
+          {t.deleteDataBtn}
         </button>
       </div>
 
@@ -841,34 +817,33 @@ export default function ProfilePage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-slate-900 border border-slate-800 text-slate-100 rounded-xl p-6 w-full max-w-sm shadow-xl"
+            className="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl p-6 w-full max-w-sm shadow-xl"
           >
             <h2 className="text-lg font-bold mb-3 text-white">
-              {profile.photo_id ? '⚠️ Changer de photo ?' : '📸 Ajouter & vérifier ta photo'}
+              {profile.photo_id ? t.photoModalReplaceTitle : t.photoModalAddTitle}
             </h2>
 
             {profile.photo_id && (
               <p className="text-sm text-slate-300 mb-4 leading-relaxed">
-                En changeant de photo, ton score Glicko-2 et ton historique de duels seront{' '}
-                <span className="font-semibold text-white">remis à zéro</span>. Action définitive.
+                {t.photoModalReplaceDesc}
               </p>
             )}
 
-            <div className="bg-slate-950 border border-slate-800 rounded-lg p-3 mb-6">
-              <p className="text-sm font-semibold text-slate-200 mb-1">Règles &amp; Vérification</p>
+            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3 mb-6">
+              <p className="text-sm font-semibold text-slate-200 mb-1">{t.photoRulesTitle}</p>
               <ul className="text-sm text-slate-300 space-y-1 list-disc list-inside">
-                <li>Un seul visage humain clairement visible.</li>
-                <li>Vérification obligatoire par selfie caméra en direct (jamais stocké).</li>
-                <li>Aucune nudité ni violence.</li>
+                <li>{t.photoRule1}</li>
+                <li>{t.photoRule2}</li>
+                <li>{t.photoRule3}</li>
               </ul>
             </div>
             <div className="flex gap-3">
               <button
                 type="button"
                 onClick={() => setShowPhotoWarning(false)}
-                className="flex-1 py-2 border border-slate-700 rounded-lg text-slate-300 hover:bg-slate-800 transition cursor-pointer"
+                className="flex-1 py-2.5 border border-slate-700 rounded-xl text-slate-300 hover:bg-slate-800 transition cursor-pointer"
               >
-                Annuler
+                {t.cancel}
               </button>
               <button
                 type="button"
@@ -876,9 +851,9 @@ export default function ProfilePage() {
                   setShowPhotoWarning(false);
                   fileInputRef.current?.click();
                 }}
-                className="flex-1 py-2 bg-indigo-600 text-white font-semibold rounded-lg hover:bg-indigo-500 transition cursor-pointer"
+                className="flex-1 py-2.5 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-500 transition cursor-pointer"
               >
-                Choisir une photo
+                {t.choosePhotoBtn}
               </button>
             </div>
           </div>
@@ -892,30 +867,26 @@ export default function ProfilePage() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-slate-900 border border-slate-800 text-slate-100 rounded-xl p-6 w-full max-w-sm shadow-xl"
+            className="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl p-6 w-full max-w-sm shadow-xl"
           >
-            <h2 className="text-lg font-bold mb-2 text-white">🗑️ Supprimer ta photo ?</h2>
-            <p className="text-sm text-slate-300 mb-6 leading-relaxed">
-              Ta photo sera retirée des duels et son score Glicko-2 ainsi que son historique seront{' '}
-              <span className="font-semibold text-white">définitivement supprimés</span>. Ton
-              quota de votes effectués reste conservé.
-            </p>
+            <h2 className="text-lg font-bold mb-2 text-white">{t.deletePhotoTitle}</h2>
+            <p className="text-sm text-slate-300 mb-6 leading-relaxed">{t.deletePhotoDesc}</p>
             <div className="flex gap-3">
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(false)}
                 disabled={deletingPhoto}
-                className="flex-1 py-2 border border-slate-700 rounded-lg text-slate-300 hover:bg-slate-800 disabled:opacity-50 transition cursor-pointer"
+                className="flex-1 py-2.5 border border-slate-700 rounded-xl text-slate-300 hover:bg-slate-800 disabled:opacity-50 transition cursor-pointer"
               >
-                Annuler
+                {t.cancel}
               </button>
               <button
                 type="button"
                 onClick={handleDeletePhoto}
                 disabled={deletingPhoto}
-                className="flex-1 py-2 bg-red-600 text-white font-semibold rounded-lg hover:bg-red-500 disabled:opacity-50 transition cursor-pointer"
+                className="flex-1 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-500 disabled:opacity-50 transition cursor-pointer"
               >
-                {deletingPhoto ? 'Suppression...' : 'Supprimer'}
+                {deletingPhoto ? t.deleting : t.deleteBtn}
               </button>
             </div>
           </div>
@@ -931,12 +902,8 @@ export default function ProfilePage() {
             onClick={(e) => e.stopPropagation()}
             className="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl p-6 w-full max-w-sm shadow-xl"
           >
-            <h2 className="text-lg font-bold mb-2 text-white">⚠️ Effacer toutes tes données ?</h2>
-            <p className="text-sm text-slate-300 mb-6 leading-relaxed">
-              Ton compte, ta photo, ton classement Glicko-2 et ton historique de duels seront{' '}
-              <span className="font-semibold text-white">définitivement effacés</span> de notre base
-              de données. Cette action est irréversible.
-            </p>
+            <h2 className="text-lg font-bold mb-2 text-white">{t.deleteAccountTitle}</h2>
+            <p className="text-sm text-slate-300 mb-6 leading-relaxed">{t.deleteAccountDesc}</p>
             <div className="flex gap-3">
               <button
                 type="button"
@@ -944,7 +911,7 @@ export default function ProfilePage() {
                 disabled={deletingAccount}
                 className="flex-1 py-2.5 border border-slate-700 rounded-xl text-slate-300 hover:bg-slate-800 disabled:opacity-50 transition cursor-pointer"
               >
-                Annuler
+                {t.cancel}
               </button>
               <button
                 type="button"
@@ -952,7 +919,7 @@ export default function ProfilePage() {
                 disabled={deletingAccount}
                 className="flex-1 py-2.5 bg-red-600 text-white font-semibold rounded-xl hover:bg-red-500 disabled:opacity-50 transition cursor-pointer"
               >
-                {deletingAccount ? 'Suppression...' : 'Tout effacer'}
+                {deletingAccount ? t.deleting : t.deleteAllBtn}
               </button>
             </div>
           </div>

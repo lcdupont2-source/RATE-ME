@@ -1,9 +1,10 @@
-// COURBE DE DISTRIBUTION RELATIVE GLICKO-2 (Top X % — mieux que Y % des utilisateurs)
+// COURBE DE DISTRIBUTION RELATIVE (Top X % — mieux que Y % des utilisateurs)
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { MIN_DUELS_FOR_STABILIZATION, glickoToNormalizedScore } from '@/lib/glicko';
+import { useLanguage, translations } from '@/lib/i18n';
 
 type Props = {
   myRating: number | null;
@@ -30,6 +31,9 @@ export default function AttractivenessCurve({
   isVerified,
   isUnlocked,
 }: Props) {
+  const { locale } = useLanguage();
+  const t = translations[locale].curve;
+
   const [scores, setScores] = useState<number[] | null>(null);
   const [hoverScore, setHoverScore] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -124,7 +128,7 @@ export default function AttractivenessCurve({
   if (scores === null) {
     return (
       <div className={card}>
-        <p className="text-sm text-slate-400 text-center">Chargement de la courbe...</p>
+        <p className="text-sm text-slate-400 text-center">{t.loading}</p>
       </div>
     );
   }
@@ -133,8 +137,7 @@ export default function AttractivenessCurve({
     return (
       <div className={card}>
         <p className="text-xs text-slate-400 text-center">
-          La courbe apparaîtra dès que {MIN_PROFILES} profils vérifiés seront classés (
-          {scores.length}/{MIN_PROFILES}).
+          {t.notEnough(scores.length, MIN_PROFILES)}
         </p>
       </div>
     );
@@ -149,12 +152,10 @@ export default function AttractivenessCurve({
 
   return (
     <div className={card}>
-      <p className="text-center text-xs uppercase tracking-wider text-slate-400 mb-1">
-        Position sur la courbe
-      </p>
+      <p className="text-center text-xs uppercase tracking-wider text-slate-400 mb-1">{t.title}</p>
       <p className="text-center text-sm text-slate-200 mb-3">
-        <strong className="text-indigo-400">Top {myTop} %</strong> — mieux que{' '}
-        <strong className="text-white">{myPct} %</strong> des utilisateurs
+        <strong className="text-indigo-400">Top {myTop} %</strong> — {t.summaryPrefix}{' '}
+        <strong className="text-white">{myPct} %</strong> {t.summarySuffix}
       </p>
 
       <svg
@@ -195,7 +196,7 @@ export default function AttractivenessCurve({
           fontWeight="bold"
           fill="#e0e7ff"
         >
-          Toi
+          {t.you}
         </text>
 
         {hoverScore !== null && (
@@ -213,20 +214,20 @@ export default function AttractivenessCurve({
         )}
 
         <text x={xOf(0)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#94a3b8">
-          Début
+          {t.start}
         </text>
         <text x={xOf(50)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#94a3b8">
-          Médiane
+          {t.median}
         </text>
         <text x={xOf(100)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#94a3b8">
-          Top 1 %
+          {t.top1}
         </text>
       </svg>
 
       <p className="text-center text-xs text-slate-300 mt-2 min-h-[1.25rem]">
         {hoverPct !== null
-          ? `Top ${Math.max(1, 100 - hoverPct)} % — mieux que ${hoverPct} % des utilisateurs`
-          : 'Glisse ton doigt sur la courbe pour explorer le classement'}
+          ? t.hoverText(Math.max(1, 100 - hoverPct), hoverPct)
+          : t.exploreHint}
       </p>
     </div>
   );

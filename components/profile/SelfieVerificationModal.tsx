@@ -7,6 +7,7 @@ import {
   preloadFaceModels,
   verifyProfileWithLiveSelfie,
 } from '@/lib/faceVerification';
+import { useLanguage, translations } from '@/lib/i18n';
 
 type Props = {
   candidateBlob: Blob;
@@ -25,10 +26,13 @@ export default function SelfieVerificationModal({
   onVerified,
   onCancel,
 }: Props) {
+  const { locale } = useLanguage();
+  const t = translations[locale].selfie;
+
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [stage, setStage] = useState<Stage>('loading_models');
-  const [feedback, setFeedback] = useState<string>('Chargement de la vérification faciale locale...');
+  const [feedback, setFeedback] = useState<string>(t.loadingModels);
   const [lastDistance, setLastDistance] = useState<number | null>(null);
 
   const stopCamera = () => {
@@ -47,9 +51,7 @@ export default function SelfieVerificationModal({
     const init = async () => {
       try {
         if (!navigator.mediaDevices?.getUserMedia) {
-          throw new Error(
-            "Ton navigateur ne permet pas l'accès à la caméra en direct. Utilise un navigateur récent en HTTPS ou localhost."
-          );
+          throw new Error(t.noCameraSupport);
         }
 
         const [stream] = await Promise.all([
@@ -65,7 +67,7 @@ export default function SelfieVerificationModal({
         ]);
 
         if (cancelled) {
-          stream.getTracks().forEach((t) => t.stop());
+          stream.getTracks().forEach((tr) => tr.stop());
           return;
         }
 
@@ -76,18 +78,15 @@ export default function SelfieVerificationModal({
         }
 
         setStage('ready');
-        setFeedback('Place ton visage bien au centre et clique sur « Vérifier mon identité ».');
+        setFeedback(t.readyFeedback);
       } catch (err) {
         if (cancelled) return;
         stopCamera();
-        const message =
-          err instanceof Error
-            ? err.message
-            : "Impossible d'accéder à la caméra frontale.";
+        const message = err instanceof Error ? err.message : t.cameraUnavailable;
         setStage('camera_error');
         setFeedback(
           message.includes('Permission') || message.includes('NotAllowed')
-            ? "Accès à la caméra refusé. Autorise la caméra dans ton navigateur pour vérifier ta photo."
+            ? t.cameraDenied
             : message
         );
       }
@@ -99,7 +98,7 @@ export default function SelfieVerificationModal({
       cancelled = true;
       stopCamera();
     };
-  }, []);
+  }, [t.cameraDenied, t.cameraUnavailable, t.noCameraSupport, t.readyFeedback]);
 
   const handleCaptureAndVerify = async () => {
     const video = videoRef.current;
@@ -107,9 +106,8 @@ export default function SelfieVerificationModal({
 
     setStage('verifying');
     setLastDistance(null);
-    setFeedback('Analyse faciale en cours dans ton navigateur...');
+    setFeedback(t.analyzing);
 
-    // Capture instantanée sur un canvas temporaire en mémoire (jamais envoyé au serveur)
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth || 640;
     canvas.height = video.videoHeight || 480;
@@ -117,7 +115,7 @@ export default function SelfieVerificationModal({
 
     if (!ctx) {
       setStage('failed');
-      setFeedback('Impossible de capturer une image de la caméra.');
+      setFeedback(t.captureFail);
       return;
     }
 
@@ -132,15 +130,11 @@ export default function SelfieVerificationModal({
         onVerified();
       } else {
         setStage('failed');
-        setFeedback(
-          `Les deux visages ne correspondent pas assez (distance ${result.distance.toFixed(2)}, seuil < ${FACE_DISTANCE_THRESHOLD}). Essaie avec un meilleur éclairage ou une autre photo.`
-        );
+        setFeedback(t.mismatch(result.distance.toFixed(2), FACE_DISTANCE_THRESHOLD));
       }
     } catch (err) {
       setStage('failed');
-      setFeedback(
-        err instanceof Error ? err.message : 'Échec de la vérification faciale. Réessaie.'
-      );
+      setFeedback(err instanceof Error ? err.message : t.captureFail);
     }
   };
 
@@ -160,15 +154,13 @@ export default function SelfieVerificationModal({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-white">Vérification faciale en direct</h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Prouve qu&apos;il s&apos;agit bien de toi avant de publier ta photo aux duels.
-            </p>
+            <h2 className="text-lg font-bold text-white">{t.title}</h2>
+            <p className="text-xs text-slate-400 mt-0.5">{t.subtitle}</p>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            aria-label="Fermer"
+            aria-label="Close"
             className="text-slate-400 hover:text-white text-xl leading-none px-2 py-1 cursor-pointer"
           >
             &times;
@@ -177,24 +169,24 @@ export default function SelfieVerificationModal({
 
         {isReplacing && (
           <div className="bg-amber-950/50 border border-amber-800/70 text-amber-200 text-xs rounded-lg p-3">
-            ⚠️ Remplacer ta photo réinitialisera ton score Glicko-2 et ton historique de duels à zéro.
+            {t.replacingWarn}
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-slate-400 text-center">Photo à publier</p>
+            <p className="text-xs font-medium text-slate-400 text-center">{t.photoToPublish}</p>
             <div className="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
               <img
                 src={candidatePreviewUrl}
-                alt="Aperçu de la photo choisie"
+                alt={t.photoToPublish}
                 className="w-full h-full object-cover"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-slate-400 text-center">Caméra en direct</p>
+            <p className="text-xs font-medium text-slate-400 text-center">{t.liveCamera}</p>
             <div className="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800 relative flex items-center justify-center">
               <video
                 ref={videoRef}
@@ -204,12 +196,12 @@ export default function SelfieVerificationModal({
               />
               {stage === 'loading_models' && (
                 <div className="absolute inset-0 bg-slate-950/80 flex items-center justify-center p-3 text-center">
-                  <span className="text-xs text-slate-300">Initialisation IA &amp; caméra...</span>
+                  <span className="text-xs text-slate-300">{t.initOverlay}</span>
                 </div>
               )}
               {stage === 'camera_error' && (
                 <div className="absolute inset-0 bg-slate-950/90 flex items-center justify-center p-3 text-center">
-                  <span className="text-xs text-red-400">Caméra indisponible</span>
+                  <span className="text-xs text-red-400">{t.cameraUnavailable}</span>
                 </div>
               )}
             </div>
@@ -225,16 +217,12 @@ export default function SelfieVerificationModal({
         >
           <p>{feedback}</p>
           {lastDistance !== null && stage === 'failed' && (
-            <p className="mt-1 text-slate-400">
-              Astuce : enlève tes lunettes de soleil, regarde face caméra et évite le contre-jour.
-            </p>
+            <p className="mt-1 text-slate-400">{t.tip}</p>
           )}
         </div>
 
         <div className="bg-emerald-950/30 border border-emerald-900/60 rounded-lg p-3 text-xs text-emerald-300/90">
-          🔒 <strong>RGPD &amp; Vie privée :</strong> le selfie en direct est comparé localement dans
-          ton navigateur puis immédiatement supprimé de la mémoire. Aucun selfie n&apos;est jamais
-          envoyé ni stocké sur nos serveurs.
+          🔒 <strong>{t.gdprTitle}</strong> {t.gdprBody}
         </div>
 
         <div className="flex gap-3 pt-1">
@@ -243,7 +231,7 @@ export default function SelfieVerificationModal({
             onClick={handleClose}
             className="flex-1 py-2.5 border border-slate-700 rounded-xl text-sm text-slate-300 hover:bg-slate-800 transition cursor-pointer"
           >
-            Annuler
+            {t.cancel}
           </button>
           <button
             type="button"
@@ -252,10 +240,10 @@ export default function SelfieVerificationModal({
             className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50 cursor-pointer"
           >
             {stage === 'verifying'
-              ? 'Analyse en cours...'
+              ? t.verifyingBtn
               : stage === 'failed'
-              ? 'Réessayer le selfie'
-              : 'Vérifier mon identité'}
+              ? t.retryBtn
+              : t.verifyBtn}
           </button>
         </div>
       </div>
