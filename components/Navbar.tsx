@@ -65,35 +65,37 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Sélecteur de langue FR / EN */}
-          <div
-            role="group"
-            aria-label="Language switcher"
-            className="inline-flex items-center rounded-lg bg-slate-900 border border-slate-800 p-0.5 text-[11px] font-semibold"
-          >
-            <button
-              type="button"
-              onClick={() => setLocale('fr')}
-              className={`px-2 py-1 rounded-md transition cursor-pointer ${
-                locale === 'fr'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+          {/* Sélecteur de langue FR / EN uniquement sur la page d'accueil / inscription */}
+          {pathname === '/' && (
+            <div
+              role="group"
+              aria-label="Language switcher"
+              className="inline-flex items-center rounded-lg bg-slate-900 border border-slate-800 p-0.5 text-[11px] font-semibold"
             >
-              FR
-            </button>
-            <button
-              type="button"
-              onClick={() => setLocale('en')}
-              className={`px-2 py-1 rounded-md transition cursor-pointer ${
-                locale === 'en'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              EN
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => setLocale('fr')}
+                className={`px-2 py-1 rounded-md transition cursor-pointer ${
+                  locale === 'fr'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                FR
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale('en')}
+                className={`px-2 py-1 rounded-md transition cursor-pointer ${
+                  locale === 'en'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                EN
+              </button>
+            </div>
+          )}
 
           {user ? (
             <button

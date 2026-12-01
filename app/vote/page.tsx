@@ -602,20 +602,14 @@ export default function VotePage() {
           </button>
         </div>
 
-        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 via-black/35 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none" />
 
-        <div className="absolute inset-x-0 bottom-0 px-3.5 py-2.5 flex items-end justify-between pointer-events-none">
-          <div className="min-w-0">
-            <p className="text-base sm:text-lg font-semibold text-white drop-shadow truncate">
-              {cardPhoto.is_public && cardPhoto.pseudo
-                ? `${cardPhoto.pseudo}${cardPhoto.age ? `, ${cardPhoto.age} ${t.yearsOld}` : ''}`
-                : t.anonymous}
-            </p>
-            <p className="text-[11px] text-emerald-300 font-medium">{t.verified}</p>
-          </div>
-          <span className="shrink-0 px-3 py-1 rounded-full bg-indigo-600/90 group-hover:bg-indigo-500 text-white text-xs font-semibold shadow">
-            {t.choose}
-          </span>
+        <div className="absolute inset-x-0 bottom-0 px-3.5 py-2.5 pointer-events-none">
+          <p className="text-base sm:text-lg font-semibold text-white drop-shadow truncate">
+            {cardPhoto.is_public && cardPhoto.pseudo
+              ? `${cardPhoto.pseudo}${cardPhoto.age ? `, ${cardPhoto.age} ${t.yearsOld}` : ''}`
+              : t.anonymous}
+          </p>
         </div>
       </div>
     );
