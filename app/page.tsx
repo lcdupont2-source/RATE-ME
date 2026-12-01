@@ -196,7 +196,6 @@ function GoogleLanding() {
               VS
             </div>
           </div>
-          <p className="text-center text-[11px] text-slate-400 mt-2.5">{t.previewHint}</p>
         </div>
 
         {/* 3 piliers épurés */}

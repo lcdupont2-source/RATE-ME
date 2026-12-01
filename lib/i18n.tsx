@@ -82,7 +82,6 @@ export const translations = {
       reassuranceDelete: 'Confidentialité',
       previewA: 'Portrait A',
       previewB: 'Portrait B',
-      previewHint: '1 tap · Première impression',
       steps: [
         {
           num: '01',
@@ -375,7 +374,6 @@ export const translations = {
       reassuranceDelete: 'Privacy',
       previewA: 'Portrait A',
       previewB: 'Portrait B',
-      previewHint: '1 tap · First impression',
       steps: [
         {
           num: '01',
