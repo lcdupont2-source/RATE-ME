@@ -53,8 +53,9 @@ type DuelLoadResult =
 
 async function fetchDuelPool(): Promise<DuelLoadResult> {
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user;
   if (!user) return { status: 'logged_out' };
 
   const [{ data: profileRow }, { data: myPhoto }, { data: rawPairs, error: pairsError }] =
@@ -71,7 +72,7 @@ async function fetchDuelPool(): Promise<DuelLoadResult> {
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle(),
-      supabase.rpc('get_duel_pairs', { p_limit: 12 }),
+      supabase.rpc('get_duel_pairs', { p_limit: 20 }),
     ]);
 
   if (!myPhoto || !myPhoto.is_verified || myPhoto.is_active === false) {

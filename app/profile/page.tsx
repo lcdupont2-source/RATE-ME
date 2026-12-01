@@ -95,8 +95,9 @@ type ProfileFetchResult = {
 
 async function fetchProfileData(): Promise<ProfileFetchResult> {
   const {
-    data: { user },
-  } = await supabase.auth.getUser();
+    data: { session },
+  } = await supabase.auth.getSession();
+  const user = session?.user;
   if (!user) {
     return {
       profile: null,
@@ -373,7 +374,10 @@ export default function ProfilePage() {
 
     const { error: uploadError } = await supabase.storage
       .from('photos')
-      .upload(filePath, uploadBlob, { contentType: uploadBlob.type });
+      .upload(filePath, uploadBlob, {
+        contentType: uploadBlob.type,
+        cacheControl: '31536000',
+      });
 
     if (uploadError) {
       setUploadingPhoto(false);

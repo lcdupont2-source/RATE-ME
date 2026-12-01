@@ -4,6 +4,22 @@ import { createServerClient } from '@supabase/ssr';
 const PROTECTED_PATHS = ['/profile', '/vote'];
 
 export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith('sb-'));
+
+  // Fast-path sans appel réseau Supabase Auth si aucun cookie de session n'existe
+  if (!hasAuthCookie) {
+    if (PROTECTED_PATHS.some((p) => pathname.startsWith(p))) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.pathname = '/';
+      redirectUrl.searchParams.set('next', pathname);
+      return NextResponse.redirect(redirectUrl);
+    }
+    return NextResponse.next();
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -29,8 +45,6 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const { pathname } = request.nextUrl;
-
   if (!user && PROTECTED_PATHS.some((p) => pathname.startsWith(p))) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/';
@@ -49,7 +63,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|models/|.*\\.(?:svg|png|jpg|jpeg|gif|webp|bin|json)$).*)',
-  ],
+  matcher: ['/', '/profile/:path*', '/vote/:path*'],
 };
