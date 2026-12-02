@@ -1,5 +1,5 @@
 // VERIFICATION FACIALE 100 % NAVIGATEUR (@vladmandic/face-api) — 0 € API, RGPD strict
-export const FACE_DISTANCE_THRESHOLD = 0.55;
+export const FACE_DISTANCE_THRESHOLD = 0.58;
 const MODELS_URL = '/models';
 
 type FaceApiModule = typeof import('@vladmandic/face-api');
@@ -56,10 +56,19 @@ async function extractSingleDescriptor(
   input: HTMLImageElement | HTMLCanvasElement,
   contextLabel: 'photo' | 'selfie'
 ): Promise<Float32Array> {
-  const detections = await faceapi
-    .detectAllFaces(input, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }))
+  // Passe 1 : détection standard (évite les faux positifs)
+  let detections = await faceapi
+    .detectAllFaces(input, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.45 }))
     .withFaceLandmarks()
     .withFaceDescriptors();
+
+  // Passe 2 : si aucun visage trouvé (frange, lumière douce, léger angle), on relance plus souplement
+  if (detections.length === 0) {
+    detections = await faceapi
+      .detectAllFaces(input, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.22 }))
+      .withFaceLandmarks()
+      .withFaceDescriptors();
+  }
 
   if (detections.length === 0) {
     throw new Error(
