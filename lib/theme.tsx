@@ -38,7 +38,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
       transitionTimerRef.current = setTimeout(() => {
         root.classList.remove('theme-transitioning');
-      }, 460);
+      }, 560);
     }
     applyDomTheme(next);
   }, []);

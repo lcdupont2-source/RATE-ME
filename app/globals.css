@@ -45,17 +45,57 @@ html[data-theme="light"] {
 html {
   background-color: var(--background);
   color-scheme: dark;
-  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1), color 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 500ms cubic-bezier(0.22, 1, 0.36, 1), color 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Transition globale fluide uniquement pendant le basculement Nuit <-> Jour */
-html.theme-transitioning,
-html.theme-transitioning *,
-html.theme-transitioning *::before,
-html.theme-transitioning *::after {
-  transition-property: background-color, border-color, color, fill, stroke, box-shadow, opacity, transform !important;
-  transition-duration: 380ms !important;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+/* Transition ciblée, fluide (500 ms) et ultra-légère : zéro sélecteur *, zéro box-shadow animé */
+html.theme-transitioning .aurora-layer-dark,
+html.theme-transitioning .aurora-layer-light {
+  will-change: opacity;
+}
+
+html.theme-transitioning :is(
+  .theme-nav,
+  .theme-bottom-nav,
+  .surface-card,
+  .surface-solid,
+  .theme-tile,
+  .theme-pill-group,
+  .theme-btn-secondary,
+  .theme-input,
+  .theme-callout,
+  .theme-vs-badge,
+  .theme-step-num,
+  .theme-dot,
+  .theme-heading,
+  .theme-body,
+  .theme-muted,
+  .theme-subtle,
+  .theme-accent-text,
+  .theme-accent-soft,
+  .theme-preview-a,
+  .theme-preview-b,
+  .theme-preview-avatar,
+  .theme-option-active,
+  .theme-option-idle,
+  .theme-divider,
+  .theme-track
+) {
+  transition:
+    background-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 460ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  .aurora-backdrop,
+  .aurora-layer-dark,
+  .aurora-layer-light,
+  html.theme-transitioning :is(.theme-nav, .theme-bottom-nav, .surface-card, .surface-solid, .theme-tile) {
+    transition: none !important;
+  }
 }
 
 body {
@@ -67,7 +107,7 @@ body {
 /* Texture Aurore & Halos avec fondu croisé GPU (0 Ko · pur CSS, fixe sur mobile & desktop) */
 .aurora-backdrop {
   background-color: #000000;
-  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-theme="light"] .aurora-backdrop {
@@ -78,8 +118,7 @@ html[data-theme="light"] .aurora-backdrop {
 .aurora-layer-light {
   position: absolute;
   inset: 0;
-  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
+  transition: opacity 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .aurora-layer-dark {
