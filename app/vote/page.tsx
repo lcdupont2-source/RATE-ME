@@ -634,13 +634,13 @@ export default function VotePage() {
         {/* Pastille discrète animée sur la photo choisie */}
         {isPicked && outcomePill && (
           <div
-            className={`animate-pill-pop absolute left-1/2 top-1/2 z-20 px-3.5 py-1.5 rounded-full border backdrop-blur-md text-xs font-semibold shadow-xl pointer-events-none whitespace-nowrap ${outcomePill.classes}`}
+            className={`animate-pill-pop absolute left-1/2 top-1/2 z-20 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full border backdrop-blur-md text-[11px] sm:text-xs font-semibold shadow-xl pointer-events-none whitespace-nowrap ${outcomePill.classes}`}
           >
             {outcomePill.label}
           </div>
         )}
 
-        <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1.5">
+        <div className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10 flex items-center gap-1 sm:gap-1.5">
           <button
             type="button"
             onClick={(e) => {
@@ -648,7 +648,7 @@ export default function VotePage() {
               setZoomUrl(cardPhoto.image_url);
             }}
             aria-label={t.zoomAria}
-            className="w-8 h-8 flex items-center justify-center bg-black/60 hover:bg-black/85 text-white text-xs rounded-full backdrop-blur-xs transition cursor-pointer"
+            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-black/60 hover:bg-black/85 text-white text-[11px] sm:text-xs rounded-full backdrop-blur-xs transition cursor-pointer"
           >
             🔍
           </button>
@@ -660,7 +660,7 @@ export default function VotePage() {
               setReportReason(null);
             }}
             aria-label={t.reportAria}
-            className="w-8 h-8 flex items-center justify-center bg-black/60 hover:bg-red-600 text-white text-xs rounded-full backdrop-blur-xs transition cursor-pointer"
+            className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center bg-black/60 hover:bg-red-600 text-white text-[11px] sm:text-xs rounded-full backdrop-blur-xs transition cursor-pointer"
           >
             🚩
           </button>
@@ -668,8 +668,8 @@ export default function VotePage() {
 
         <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 via-black/30 to-transparent pointer-events-none" />
 
-        <div className="absolute inset-x-0 bottom-0 px-3.5 py-2.5 pointer-events-none">
-          <p className="text-base sm:text-lg font-semibold text-white drop-shadow truncate">
+        <div className="absolute inset-x-0 bottom-0 px-2.5 py-2 sm:px-3.5 sm:py-2.5 pointer-events-none">
+          <p className="text-sm sm:text-lg font-semibold text-white drop-shadow truncate">
             {cardPhoto.is_public && cardPhoto.pseudo
               ? `${cardPhoto.pseudo}${cardPhoto.age ? `, ${cardPhoto.age} ${t.yearsOld}` : ''}`
               : t.anonymous}
@@ -732,7 +732,7 @@ export default function VotePage() {
 
       <div
         key={`${pair.a.id}-${pair.b.id}`}
-        className={`animate-duel-enter flex-1 min-h-0 grid grid-rows-2 sm:grid-rows-1 sm:grid-cols-2 gap-2 sm:gap-4 relative transition-all duration-200 ease-out ${
+        className={`animate-duel-enter flex-1 min-h-0 my-auto max-h-[34rem] sm:max-h-none grid grid-cols-2 gap-2 sm:gap-4 relative transition-all duration-200 ease-out ${
           exiting ? 'opacity-0 scale-[0.985]' : 'opacity-100 scale-100'
         }`}
       >
@@ -740,7 +740,7 @@ export default function VotePage() {
         {renderCard(pair.b, 'b')}
 
         <div
-          className={`flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 text-xs font-extrabold pointer-events-none transition-all duration-200 theme-vs-badge ${
+          className={`flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-11 sm:h-11 rounded-full border-2 text-[11px] sm:text-xs font-extrabold pointer-events-none transition-all duration-200 theme-vs-badge ${
             pickOutcome === 'match'
               ? '!border-emerald-400 scale-90 opacity-60'
               : pickOutcome === 'minority'
