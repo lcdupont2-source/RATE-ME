@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase';
 import ScoreStats from '@/components/profile/ScoreStats';
 import AttractivenessCurve from '@/components/profile/AttractivenessCurve';
 import SelfieVerificationModal from '@/components/profile/SelfieVerificationModal';
+import ShareCardModal from '@/components/profile/ShareCardModal';
 import { compressImage } from '@/lib/compressImage';
 import { REQUIRED_DUELS_QUOTA, reliabilityTo100 } from '@/lib/glicko';
 import { useLanguage, translations } from '@/lib/i18n';
@@ -210,6 +211,7 @@ export default function ProfilePage() {
   const [showPhotoWarning, setShowPhotoWarning] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
   const [showInfoForm, setShowInfoForm] = useState(true);
   const [pendingPhoto, setPendingPhoto] = useState<PendingPhoto | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -743,6 +745,7 @@ export default function ProfilePage() {
         isUnlocked={profile.is_unlocked}
         percentile={profile.percentile}
         segmentCount={profile.segment_count}
+        onShareClick={() => setShowShareModal(true)}
       />
 
       <AttractivenessCurve
@@ -929,6 +932,25 @@ export default function ProfilePage() {
           </div>
         </div>
       )}
+
+      {showShareModal &&
+        profile.photo_id &&
+        profile.rating !== null &&
+        profile.rd !== null &&
+        profile.percentile !== null && (
+          <ShareCardModal
+            photoId={profile.photo_id}
+            photoUrl={profile.photo_url}
+            pseudo={profile.pseudo}
+            isPublic={profile.is_public}
+            rating={profile.rating}
+            rd={profile.rd}
+            duelsCount={profile.duels_count}
+            winsCount={profile.wins_count ?? 0}
+            percentile={profile.percentile}
+            onClose={() => setShowShareModal(false)}
+          />
+        )}
 
       {pendingPhoto && (
         <SelfieVerificationModal

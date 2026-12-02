@@ -17,6 +17,7 @@ type ScoreStatsProps = {
   isUnlocked: boolean;
   percentile: number | null;
   segmentCount: number;
+  onShareClick?: () => void;
 };
 
 export default function ScoreStats({
@@ -31,6 +32,7 @@ export default function ScoreStats({
   isUnlocked,
   percentile,
   segmentCount,
+  onShareClick,
 }: ScoreStatsProps) {
   const { locale } = useLanguage();
   const t = translations[locale].stats;
@@ -158,6 +160,17 @@ export default function ScoreStats({
 
       {segmentCount > 1 && (
         <p className="text-[11px] text-slate-400 text-center">{t.comparedTo(segmentCount)}</p>
+      )}
+
+      {onShareClick && betterThanPct !== null && (
+        <button
+          type="button"
+          onClick={onShareClick}
+          className="w-full py-3 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 active:scale-[0.99] text-white text-sm font-semibold rounded-xl transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-950/50 cursor-pointer"
+        >
+          <span>✨</span>
+          <span>{t.shareCardBtn}</span>
+        </button>
       )}
     </div>
   );
