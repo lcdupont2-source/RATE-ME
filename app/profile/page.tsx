@@ -9,6 +9,7 @@ import ScoreStats from '@/components/profile/ScoreStats';
 import AttractivenessCurve from '@/components/profile/AttractivenessCurve';
 import SelfieVerificationModal from '@/components/profile/SelfieVerificationModal';
 import ShareCardModal from '@/components/profile/ShareCardModal';
+import DuelPreviewModal from '@/components/profile/DuelPreviewModal';
 import { compressImage } from '@/lib/compressImage';
 import type { FaceCenter } from '@/lib/faceVerification';
 import { REQUIRED_DUELS_QUOTA, reliabilityTo100 } from '@/lib/glicko';
@@ -215,6 +216,7 @@ export default function ProfilePage() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showDeleteAccountConfirm, setShowDeleteAccountConfirm] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [showDuelPreview, setShowDuelPreview] = useState(false);
   const [showInfoForm, setShowInfoForm] = useState(true);
   const [pendingPhoto, setPendingPhoto] = useState<PendingPhoto | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -589,6 +591,32 @@ export default function ProfilePage() {
               : t.addPhoto}
           </button>
 
+          {profile.photo_id && profile.photo_url && (
+            <button
+              type="button"
+              onClick={() => setShowDuelPreview(true)}
+              disabled={uploadingPhoto || deletingPhoto}
+              title={locale === 'fr' ? 'Aperçu & recadrage duel' : 'Duel preview & framing'}
+              aria-label={locale === 'fr' ? 'Aperçu & recadrage duel' : 'Duel preview & framing'}
+              className="p-2.5 theme-btn-secondary rounded-xl disabled:opacity-50 transition cursor-pointer"
+            >
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M6 2v14a2 2 0 0 0 2 2h14" />
+                <path d="M18 22V8a2 2 0 0 0-2-2H2" />
+              </svg>
+            </button>
+          )}
+
           {profile.photo_id && (
             <button
               type="button"
@@ -961,6 +989,26 @@ export default function ProfilePage() {
             onClose={() => setShowShareModal(false)}
           />
         )}
+
+      {showDuelPreview && profile.photo_id && profile.photo_url && (
+        <DuelPreviewModal
+          photoId={profile.photo_id}
+          photoUrl={profile.photo_url}
+          pseudo={profile.pseudo}
+          age={profile.age}
+          isPublic={profile.is_public}
+          initialX={profile.face_x}
+          initialY={profile.face_y}
+          onSaved={({ x, y }) => {
+            setProfile((prev) => (prev ? { ...prev, face_x: x, face_y: y } : prev));
+            setShowDuelPreview(false);
+            setMessage(
+              locale === 'fr' ? 'Cadrage duel enregistré !' : 'Duel framing saved!'
+            );
+          }}
+          onClose={() => setShowDuelPreview(false)}
+        />
+      )}
 
       {pendingPhoto && (
         <SelfieVerificationModal
