@@ -599,7 +599,7 @@ export default function ProfilePage() {
       )}
 
       <div className="text-center mb-6">
-        <div className="inline-flex items-center justify-center gap-2">
+        <div className="relative inline-flex items-center justify-center">
           <button
             type="button"
             onClick={() => setShowPhotoWarning(true)}
@@ -620,7 +620,7 @@ export default function ProfilePage() {
               disabled={uploadingPhoto || deletingPhoto}
               title={t.deletePhotoAria}
               aria-label={t.deletePhotoAria}
-              className="p-2.5 theme-btn-secondary hover:text-red-500 hover:border-red-500/50 rounded-xl disabled:opacity-50 transition cursor-pointer"
+              className="absolute left-full ml-2 p-2.5 theme-btn-secondary hover:text-red-500 hover:border-red-500/50 rounded-xl disabled:opacity-50 transition cursor-pointer"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -648,9 +648,9 @@ export default function ProfilePage() {
           disabled={uploadingPhoto || deletingPhoto}
           className="hidden"
         />
-        <p className="text-xs theme-muted mt-2">
-          {profile.photo_url ? t.replaceHint : t.addHint}
-        </p>
+        {!profile.photo_url && (
+          <p className="text-xs theme-muted mt-2">{t.addHint}</p>
+        )}
       </div>
 
       {showInfoForm ? (

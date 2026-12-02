@@ -165,7 +165,7 @@ export const translations = {
       unverifiedNotice:
         'Ta photo actuelle n’est pas vérifiée par selfie et n’apparaît pas encore dans les duels. Clique sur « Changer & vérifier ma photo » pour la valider en direct.',
       processing: 'Traitement en cours...',
-      changePhoto: 'Changer & vérifier ma photo',
+      changePhoto: 'Modifier ma photo',
       addPhoto: 'Ajouter & vérifier ma photo',
       deletePhotoAria: 'Supprimer ma photo de profil',
       replaceHint: 'Vérification selfie requise · Remplacer ta photo réinitialise ton classement.',
@@ -501,7 +501,7 @@ export const translations = {
       unverifiedNotice:
         'Your current photo is not selfie-verified yet and does not appear in duels. Tap "Change & verify photo" to verify it live.',
       processing: 'Processing...',
-      changePhoto: 'Change & verify photo',
+      changePhoto: 'Edit my photo',
       addPhoto: 'Add & verify photo',
       deletePhotoAria: 'Delete my profile photo',
       replaceHint: 'Live selfie check required · Replacing your photo resets your ranking.',
