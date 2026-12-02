@@ -19,6 +19,16 @@ export const metadata: Metadata = {
   title: "RateMe — Instinctive Photo Duels",
   description:
     "Des choix à l'instinct, un classement sincère. Comparez deux portraits en un geste, en toute confidentialité.",
+  referrer: "strict-origin-when-cross-origin",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      noimageindex: true,
+    },
+  },
 };
 
 export const viewport: Viewport = {

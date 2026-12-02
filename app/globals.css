@@ -559,3 +559,17 @@ html[data-theme="light"] .theme-switch-off {
 .animate-pill-pop {
   animation: pill-pop 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* Bouclier média Niveau 1 : anti-appui long mobile, anti-drag, anti-impression */
+.protected-media {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media print {
+  .no-print-media {
+    display: none !important;
+  }
+}

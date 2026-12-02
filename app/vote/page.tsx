@@ -134,9 +134,11 @@ export default function VotePage() {
   const [reportTarget, setReportTarget] = useState<DuelPhoto | null>(null);
   const [reportReason, setReportReason] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
+  const [privacyBlur, setPrivacyBlur] = useState(false);
 
   const queueRef = useRef<DuelPair[]>([]);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const blurTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const showToast = useCallback((text: string, tone: 'info' | 'warn' = 'info') => {
     setToast({ text, tone });
@@ -147,6 +149,26 @@ export default function VotePage() {
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+    };
+  }, []);
+
+  // Floutage instantané dès perte de focus (outil Capture Windows, changement d'onglet/app)
+  useEffect(() => {
+    const handleBlur = () => setPrivacyBlur(true);
+    const handleFocus = () => setPrivacyBlur(false);
+    const handleVisibility = () => {
+      setPrivacyBlur(document.hidden);
+    };
+
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('focus', handleFocus);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+      document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, []);
 
@@ -342,6 +364,20 @@ export default function VotePage() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const lowerKey = e.key.toLowerCase();
+
+      // Blocage des raccourcis d'enregistrement / impression (Ctrl/Cmd + S / P) et PrintScreen
+      if ((e.ctrlKey || e.metaKey) && (lowerKey === 's' || lowerKey === 'p')) {
+        e.preventDefault();
+        return;
+      }
+      if (e.key === 'PrintScreen') {
+        setPrivacyBlur(true);
+        if (blurTimerRef.current) clearTimeout(blurTimerRef.current);
+        blurTimerRef.current = setTimeout(() => setPrivacyBlur(false), 1200);
+        return;
+      }
+
       if (e.key === 'Escape') {
         setZoomUrl(null);
         setReportTarget(null);
@@ -353,11 +389,10 @@ export default function VotePage() {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
 
-      const key = e.key.toLowerCase();
-      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || key === 'a' || key === '1') {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || lowerKey === 'a' || lowerKey === '1') {
         e.preventDefault();
         handleChoose('a');
-      } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || key === 'b' || key === '2') {
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || lowerKey === 'b' || lowerKey === '2') {
         e.preventDefault();
         handleChoose('b');
       }
@@ -531,13 +566,14 @@ export default function VotePage() {
         role="button"
         tabIndex={0}
         onClick={() => handleChoose(side)}
+        onContextMenu={(e) => e.preventDefault()}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             handleChoose(side);
           }
         }}
-        className={`relative h-full sm:h-[30rem] rounded-2xl overflow-hidden border-2 transition-all duration-300 ease-out cursor-pointer group select-none active:scale-[0.985] ${
+        className={`protected-media no-print-media relative h-full sm:h-[30rem] rounded-2xl overflow-hidden border-2 transition-all duration-300 ease-out cursor-pointer group select-none active:scale-[0.985] ${
           isPicked
             ? pickedStyle
             : isOtherPicked
@@ -548,9 +584,22 @@ export default function VotePage() {
         <img
           src={cardPhoto.image_url}
           alt={side === 'a' ? 'Portrait A' : 'Portrait B'}
-          className={`w-full h-full object-cover object-[center_20%] transition-transform duration-300 ease-out ${
-            isPicked ? 'scale-[1.03]' : 'group-hover:scale-[1.015]'
+          draggable={false}
+          referrerPolicy="no-referrer"
+          className={`w-full h-full object-cover object-[center_20%] pointer-events-none select-none transition-all duration-200 ease-out ${
+            privacyBlur
+              ? 'blur-2xl scale-105 opacity-25'
+              : isPicked
+              ? 'scale-[1.03]'
+              : 'group-hover:scale-[1.015]'
           }`}
+        />
+
+        {/* Voile transparent protecteur (bloque appui long iOS/Android & Google Lens) */}
+        <div
+          aria-hidden="true"
+          onContextMenu={(e) => e.preventDefault()}
+          className="absolute inset-0 z-[1]"
         />
 
         {/* Voile coloré discret au moment du vote */}
@@ -705,17 +754,29 @@ export default function VotePage() {
       {zoomUrl && (
         <div
           onClick={() => setZoomUrl(null)}
-          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 cursor-zoom-out"
+          onContextMenu={(e) => e.preventDefault()}
+          className="protected-media no-print-media fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4 cursor-zoom-out"
         >
-          <img
-            src={zoomUrl}
-            alt="Zoom"
-            className="max-w-full max-h-full object-contain rounded-lg"
-          />
+          <div className="relative max-w-full max-h-full flex items-center justify-center">
+            <img
+              src={zoomUrl}
+              alt="Zoom"
+              draggable={false}
+              referrerPolicy="no-referrer"
+              className={`max-w-full max-h-[90dvh] object-contain rounded-lg pointer-events-none select-none transition-all duration-200 ${
+                privacyBlur ? 'blur-2xl opacity-25' : ''
+              }`}
+            />
+            <div
+              aria-hidden="true"
+              onContextMenu={(e) => e.preventDefault()}
+              className="absolute inset-0 z-[1]"
+            />
+          </div>
           <button
             type="button"
             onClick={() => setZoomUrl(null)}
-            className="absolute top-4 right-4 text-white bg-black/60 hover:bg-black/80 rounded-full w-10 h-10 flex items-center justify-center text-xl transition cursor-pointer"
+            className="absolute top-4 right-4 z-10 text-white bg-black/60 hover:bg-black/80 rounded-full w-10 h-10 flex items-center justify-center text-xl transition cursor-pointer"
           >
             &times;
           </button>
