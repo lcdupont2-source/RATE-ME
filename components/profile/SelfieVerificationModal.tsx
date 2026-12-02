@@ -6,6 +6,7 @@ import {
   FACE_DISTANCE_THRESHOLD,
   preloadFaceModels,
   verifyProfileWithLiveSelfie,
+  type FaceCenter,
 } from '@/lib/faceVerification';
 import { useLanguage, translations } from '@/lib/i18n';
 
@@ -13,7 +14,7 @@ type Props = {
   candidateBlob: Blob;
   candidatePreviewUrl: string;
   isReplacing: boolean;
-  onVerified: () => void;
+  onVerified: (faceCenter: FaceCenter) => void;
   onCancel: () => void;
 };
 
@@ -131,7 +132,7 @@ export default function SelfieVerificationModal({
 
       if (result.matched) {
         stopCamera();
-        onVerified();
+        onVerified(result.faceCenter);
       } else {
         setStage('failed');
         setFeedback(t.mismatch(result.distance.toFixed(2), FACE_DISTANCE_THRESHOLD));

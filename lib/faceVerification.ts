@@ -147,11 +147,21 @@ async function detectWithLightThenHeavy(
   return detections;
 }
 
+export type FaceCenter = {
+  x: number;
+  y: number;
+};
+
+type SingleFaceExtraction = {
+  descriptor: Float32Array;
+  center: FaceCenter;
+};
+
 async function extractSingleDescriptor(
   faceapi: FaceApiModule,
   input: HTMLCanvasElement,
   contextLabel: 'photo' | 'selfie'
-): Promise<Float32Array> {
+): Promise<SingleFaceExtraction> {
   let detections = await detectWithLightThenHeavy(faceapi, input);
 
   // Secours GPU mobile (ex. ARM Mali sur Samsung Exynos A35/A54/A55 où WebGL float16 peut renvoyer NaN -> 0 visage)
@@ -185,16 +195,29 @@ async function extractSingleDescriptor(
     );
   }
 
-  return detections[0].descriptor;
+  const box = detections[0].detection.box;
+  const rawX = ((box.x + box.width * 0.5) / Math.max(1, input.width)) * 100;
+  // 0.42 au lieu de 0.5 garde de l'air au-dessus du front / des cheveux pour un cadrage portrait naturel
+  const rawY = ((box.y + box.height * 0.42) / Math.max(1, input.height)) * 100;
+
+  return {
+    descriptor: detections[0].descriptor,
+    center: {
+      x: Math.min(95, Math.max(5, Math.round(rawX))),
+      y: Math.min(90, Math.max(5, Math.round(rawY))),
+    },
+  };
 }
 
 export type FaceMatchResult = {
   matched: boolean;
   distance: number;
+  faceCenter: FaceCenter;
 };
 
 /**
  * Compare la photo de profil candidate avec un selfie capturé en direct sur canvas.
+ * Retourne aussi le point focal du visage (0..100 %) pour un cadrage automatique à 0 coût sur /vote.
  * RGPD : détruit immédiatement les pixels des canvas temporaires et efface les vecteurs 128D en mémoire.
  */
 export async function verifyProfileWithLiveSelfie(
@@ -209,14 +232,18 @@ export async function verifyProfileWithLiveSelfie(
     const faceapi = await getFaceApi();
     profileCanvas = await loadBlobAsCanvas(profileBlob, 512);
 
-    profileDescriptor = await extractSingleDescriptor(faceapi, profileCanvas, 'photo');
-    selfieDescriptor = await extractSingleDescriptor(faceapi, selfieCanvas, 'selfie');
+    const profileFace = await extractSingleDescriptor(faceapi, profileCanvas, 'photo');
+    profileDescriptor = profileFace.descriptor;
+
+    const selfieFace = await extractSingleDescriptor(faceapi, selfieCanvas, 'selfie');
+    selfieDescriptor = selfieFace.descriptor;
 
     const distance = faceapi.euclideanDistance(profileDescriptor, selfieDescriptor);
 
     return {
       matched: distance < FACE_DISTANCE_THRESHOLD,
       distance,
+      faceCenter: profileFace.center,
     };
   } finally {
     // Nettoyage mémoire RGPD immédiat : les pixels et vecteurs ne sont jamais conservés

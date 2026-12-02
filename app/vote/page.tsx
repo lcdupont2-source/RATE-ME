@@ -13,6 +13,8 @@ type DuelPhoto = {
   pseudo: string | null;
   age: number | null;
   is_public: boolean;
+  face_x: number;
+  face_y: number;
 };
 
 type DuelPair = {
@@ -27,11 +29,15 @@ type RawDuelPairRow = {
   photo_a_pseudo: string | null;
   photo_a_age: number | null;
   photo_a_is_public: boolean;
+  photo_a_face_x: number | null;
+  photo_a_face_y: number | null;
   photo_b_id: string;
   photo_b_url: string;
   photo_b_pseudo: string | null;
   photo_b_age: number | null;
   photo_b_is_public: boolean;
+  photo_b_face_x: number | null;
+  photo_b_face_y: number | null;
   segment: string;
 };
 
@@ -72,7 +78,7 @@ async function fetchDuelPool(): Promise<DuelLoadResult> {
         .order('created_at', { ascending: false })
         .limit(1)
         .maybeSingle(),
-      supabase.rpc('get_duel_pairs', { p_limit: 20 }),
+      supabase.rpc('get_duel_pairs_v2', { p_limit: 20 }),
     ]);
 
   if (!myPhoto || !myPhoto.is_verified || myPhoto.is_active === false) {
@@ -98,6 +104,8 @@ async function fetchDuelPool(): Promise<DuelLoadResult> {
       pseudo: row.photo_a_pseudo,
       age: row.photo_a_age,
       is_public: row.photo_a_is_public ?? true,
+      face_x: Number(row.photo_a_face_x ?? 50),
+      face_y: Number(row.photo_a_face_y ?? 22),
     },
     b: {
       id: row.photo_b_id,
@@ -105,6 +113,8 @@ async function fetchDuelPool(): Promise<DuelLoadResult> {
       pseudo: row.photo_b_pseudo,
       age: row.photo_b_age,
       is_public: row.photo_b_is_public ?? true,
+      face_x: Number(row.photo_b_face_x ?? 50),
+      face_y: Number(row.photo_b_face_y ?? 22),
     },
     segment: row.segment,
   }));
@@ -590,7 +600,8 @@ export default function VotePage() {
           decoding="async"
           fetchPriority="high"
           referrerPolicy="no-referrer"
-          className={`w-full h-full object-cover object-[center_20%] pointer-events-none select-none transition-all duration-200 ease-out ${
+          style={{ objectPosition: `${cardPhoto.face_x}% ${cardPhoto.face_y}%` }}
+          className={`w-full h-full object-cover pointer-events-none select-none transition-all duration-200 ease-out ${
             privacyBlur
               ? 'blur-2xl scale-105 opacity-25'
               : isPicked

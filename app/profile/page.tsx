@@ -10,6 +10,7 @@ import AttractivenessCurve from '@/components/profile/AttractivenessCurve';
 import SelfieVerificationModal from '@/components/profile/SelfieVerificationModal';
 import ShareCardModal from '@/components/profile/ShareCardModal';
 import { compressImage } from '@/lib/compressImage';
+import type { FaceCenter } from '@/lib/faceVerification';
 import { REQUIRED_DUELS_QUOTA, reliabilityTo100 } from '@/lib/glicko';
 import { useLanguage, translations } from '@/lib/i18n';
 
@@ -40,6 +41,8 @@ type ProfileData = {
   is_unlocked: boolean;
   photo_id: string | null;
   photo_url: string | null;
+  face_x: number;
+  face_y: number;
   is_verified: boolean;
   rating: number | null;
   rd: number | null;
@@ -119,7 +122,7 @@ async function fetchProfileData(): Promise<ProfileFetchResult> {
       .single(),
     supabase
       .from('photos')
-      .select('id, image_url, is_verified')
+      .select('id, image_url, is_verified, face_x, face_y')
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(1)
@@ -152,6 +155,8 @@ async function fetchProfileData(): Promise<ProfileFetchResult> {
       is_unlocked: statsRow?.is_unlocked ?? votesCastCount >= quotaRequired,
       photo_id: photoRow?.id ?? null,
       photo_url: photoRow?.image_url ?? null,
+      face_x: Number(photoRow?.face_x ?? 50),
+      face_y: Number(photoRow?.face_y ?? 22),
       is_verified: Boolean(photoRow?.is_verified ?? statsRow?.is_verified ?? false),
       rating:
         statsRow?.rating !== null && statsRow?.rating !== undefined ? Number(statsRow.rating) : null,
@@ -356,7 +361,7 @@ export default function ProfilePage() {
     }
   };
 
-  const handleVerifiedUpload = async () => {
+  const handleVerifiedUpload = async (faceCenter: FaceCenter) => {
     if (!pendingPhoto || !profile) return;
 
     const { blob: uploadBlob, extension } = pendingPhoto;
@@ -393,7 +398,13 @@ export default function ProfilePage() {
 
     const { data: inserted, error: insertError } = await supabase
       .from('photos')
-      .insert({ user_id: user.id, image_url: newUrl, is_verified: true })
+      .insert({
+        user_id: user.id,
+        image_url: newUrl,
+        is_verified: true,
+        face_x: faceCenter.x,
+        face_y: faceCenter.y,
+      })
       .select('id')
       .single();
 
@@ -537,6 +548,7 @@ export default function ProfilePage() {
           <img
             src={profile.photo_url}
             alt={t.title}
+            style={{ objectPosition: `${profile.face_x}% ${profile.face_y}%` }}
             className="w-full h-full object-cover rounded-full theme-avatar-ring"
           />
         ) : (
