@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #020617;
-  --foreground: #f1f5f9;
+  --background: #000000;
+  --surface: #000000;
+  --foreground: #f8fafc;
+  --accent: #100c88;
+  --accent-bright: #4743bf;
+  --accent-soft: #837ffb;
+  --accent-pale: #b6b4ff;
 }
 
 @theme inline {
@@ -12,10 +17,55 @@
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  background-color: #000000;
+  color-scheme: dark;
+}
+
 body {
-  background: var(--background);
+  background-color: transparent;
   color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+/* Texture Aurore & Halos (0 Ko · pur CSS, fixe sur mobile & desktop) */
+.aurora-backdrop {
+  background-color: #000000;
+  background-image:
+    radial-gradient(circle at 15% 18%, rgba(71, 67, 191, 0.30), transparent 52%),
+    radial-gradient(circle at 88% 85%, rgba(16, 12, 136, 0.54), transparent 56%),
+    radial-gradient(ellipse 75% 42% at 50% -8%, rgba(71, 67, 191, 0.22), transparent 70%);
+}
+
+/* Surfaces noires OLED avec filet lumineux cobalt */
+.surface-card {
+  background-color: rgba(0, 0, 0, 0.78);
+  border: 1px solid rgba(71, 67, 191, 0.30);
+  backdrop-filter: blur(14px);
+}
+
+.surface-solid {
+  background-color: #000000;
+  border: 1px solid rgba(71, 67, 191, 0.38);
+}
+
+/* Boutons et barres d'accent #100C88 -> #4743BF */
+.btn-accent {
+  background-image: linear-gradient(135deg, #100c88, #4743bf);
+  color: #ffffff;
+  box-shadow: 0 8px 24px -6px rgba(16, 12, 136, 0.7);
+}
+
+.btn-accent:hover:not(:disabled) {
+  background-image: linear-gradient(135deg, #1914ab, #5a56d6);
+}
+
+.bar-accent {
+  background-image: linear-gradient(90deg, #100c88, #4743bf, #837ffb);
+}
+
+.grad-accent-text {
+  background-image: linear-gradient(90deg, #837ffb, #ffffff, #4743bf);
 }
 
 @keyframes duel-enter {

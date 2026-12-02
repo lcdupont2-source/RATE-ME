@@ -150,7 +150,7 @@ export default function SelfieVerificationModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
+        className="surface-solid text-slate-100 rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -176,7 +176,7 @@ export default function SelfieVerificationModal({
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
             <p className="text-xs font-medium text-slate-400 text-center">{t.photoToPublish}</p>
-            <div className="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+            <div className="aspect-square rounded-xl overflow-hidden bg-black border border-[#4743bf]/30">
               <img
                 src={candidatePreviewUrl}
                 alt={t.photoToPublish}
@@ -187,7 +187,7 @@ export default function SelfieVerificationModal({
 
           <div className="space-y-1.5">
             <p className="text-xs font-medium text-slate-400 text-center">{t.liveCamera}</p>
-            <div className="aspect-square rounded-xl overflow-hidden bg-slate-950 border border-slate-800 relative flex items-center justify-center">
+            <div className="aspect-square rounded-xl overflow-hidden bg-black border border-[#4743bf]/30 relative flex items-center justify-center">
               <video
                 ref={videoRef}
                 playsInline
@@ -195,12 +195,12 @@ export default function SelfieVerificationModal({
                 className="w-full h-full object-cover scale-x-[-1]"
               />
               {stage === 'loading_models' && (
-                <div className="absolute inset-0 bg-slate-950/80 flex items-center justify-center p-3 text-center">
+                <div className="absolute inset-0 bg-black/80 flex items-center justify-center p-3 text-center">
                   <span className="text-xs text-slate-300">{t.initOverlay}</span>
                 </div>
               )}
               {stage === 'camera_error' && (
-                <div className="absolute inset-0 bg-slate-950/90 flex items-center justify-center p-3 text-center">
+                <div className="absolute inset-0 bg-black/90 flex items-center justify-center p-3 text-center">
                   <span className="text-xs text-red-400">{t.cameraUnavailable}</span>
                 </div>
               )}
@@ -212,7 +212,7 @@ export default function SelfieVerificationModal({
           className={`text-xs rounded-lg p-3 border ${
             stage === 'failed' || stage === 'camera_error'
               ? 'bg-red-950/40 border-red-800/70 text-red-300'
-              : 'bg-slate-950 border-slate-800 text-slate-300'
+              : 'bg-black border-[#4743bf]/30 text-slate-300'
           }`}
         >
           <p>{feedback}</p>
@@ -229,7 +229,7 @@ export default function SelfieVerificationModal({
           <button
             type="button"
             onClick={handleClose}
-            className="flex-1 py-2.5 border border-slate-700 rounded-xl text-sm text-slate-300 hover:bg-slate-800 transition cursor-pointer"
+            className="flex-1 py-2.5 border border-[#4743bf]/35 rounded-xl text-sm text-slate-300 hover:bg-[#100c88]/25 transition cursor-pointer"
           >
             {t.cancel}
           </button>
@@ -237,7 +237,7 @@ export default function SelfieVerificationModal({
             type="button"
             onClick={handleCaptureAndVerify}
             disabled={stage === 'loading_models' || stage === 'verifying' || stage === 'camera_error'}
-            className="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50 cursor-pointer"
+            className="flex-1 py-2.5 btn-accent text-sm font-semibold rounded-xl transition disabled:opacity-50 cursor-pointer"
           >
             {stage === 'verifying'
               ? t.verifyingBtn

@@ -415,7 +415,7 @@ export default function VotePage() {
         <p className="text-base text-slate-300">{t.loggedOut}</p>
         <Link
           href="/"
-          className="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
+          className="inline-block px-5 py-2.5 btn-accent text-sm font-semibold rounded-xl transition"
         >
           {t.googleBtn}
         </Link>
@@ -426,7 +426,7 @@ export default function VotePage() {
   if (needsPhoto) {
     return (
       <div className="max-w-md mx-auto text-center py-16 px-5 space-y-4">
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-indigo-950/70 border border-indigo-800/60 flex items-center justify-center text-2xl">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-[#100c88]/30 border border-[#4743bf]/50 flex items-center justify-center text-2xl">
           📸
         </div>
         <p className="text-lg font-semibold text-white">{t.needsPhotoTitle}</p>
@@ -435,7 +435,7 @@ export default function VotePage() {
         </p>
         <Link
           href="/profile"
-          className="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
+          className="inline-block px-5 py-2.5 btn-accent text-sm font-semibold rounded-xl transition"
         >
           {t.addPhotoBtn}
         </Link>
@@ -450,7 +450,7 @@ export default function VotePage() {
         <p className="text-sm text-slate-400">{t.needsProfileDesc}</p>
         <Link
           href="/profile"
-          className="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
+          className="inline-block px-5 py-2.5 btn-accent text-sm font-semibold rounded-xl transition"
         >
           {t.completeProfileBtn}
         </Link>
@@ -467,7 +467,7 @@ export default function VotePage() {
             <button
               type="button"
               onClick={loadNextPair}
-              className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition cursor-pointer"
+              className="px-5 py-2.5 btn-accent text-sm font-semibold rounded-xl transition cursor-pointer"
             >
               {t.retry}
             </button>
@@ -480,13 +480,13 @@ export default function VotePage() {
               <button
                 type="button"
                 onClick={loadNextPair}
-                className="px-4 py-2.5 border border-slate-700 hover:bg-slate-800 text-slate-200 text-sm font-medium rounded-xl transition cursor-pointer"
+                className="px-4 py-2.5 bg-black border border-[#4743bf]/35 hover:bg-[#100c88]/25 text-slate-200 text-sm font-medium rounded-xl transition cursor-pointer"
               >
                 {t.refresh}
               </button>
               <Link
                 href="/profile"
-                className="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
+                className="px-4 py-2.5 btn-accent text-sm font-semibold rounded-xl transition"
               >
                 {t.myProfile}
               </Link>
@@ -506,7 +506,7 @@ export default function VotePage() {
         ? 'border-emerald-400 ring-4 ring-emerald-500/35 shadow-lg shadow-emerald-500/20 scale-[1.01]'
         : pickOutcome === 'minority'
         ? 'border-amber-400/90 ring-4 ring-amber-500/30 shadow-lg shadow-amber-500/15 scale-[1.01]'
-        : 'border-indigo-400 ring-4 ring-indigo-500/35 scale-[1.01]';
+        : 'border-[#837ffb] ring-4 ring-[#4743bf]/40 scale-[1.01]';
 
     const outcomePill =
       pickOutcome === 'match'
@@ -522,7 +522,7 @@ export default function VotePage() {
         : pickOutcome === 'neutral'
         ? {
             label: t.consensusNeutral,
-            classes: 'bg-indigo-950/90 border-indigo-400/70 text-indigo-200',
+            classes: 'bg-[#100c88]/90 border-[#837ffb]/80 text-white',
           }
         : null;
 
@@ -541,8 +541,8 @@ export default function VotePage() {
           isPicked
             ? pickedStyle
             : isOtherPicked
-            ? 'border-slate-800 opacity-40 scale-[0.985]'
-            : 'border-slate-800 hover:border-indigo-500/80'
+            ? 'border-[#4743bf]/20 opacity-40 scale-[0.985]'
+            : 'border-[#4743bf]/30 hover:border-[#837ffb]/80'
         }`}
       >
         <img
@@ -562,7 +562,7 @@ export default function VotePage() {
                 ? 'bg-emerald-500/12'
                 : pickOutcome === 'minority'
                 ? 'bg-amber-500/12'
-                : 'bg-indigo-500/10'
+                : 'bg-[#4743bf]/15'
             }`}
           />
         )}
@@ -617,7 +617,7 @@ export default function VotePage() {
 
   return (
     <div className="h-[calc(100dvh-7rem)] sm:h-auto max-w-4xl mx-auto px-2.5 sm:px-4 pt-2 pb-2 sm:py-6 w-full flex flex-col overflow-hidden sm:overflow-visible">
-      <div className="shrink-0 mb-2 sm:mb-5 bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 sm:p-3.5 flex items-center justify-between gap-3">
+      <div className="shrink-0 mb-2 sm:mb-5 surface-card rounded-xl px-3 py-2 sm:p-3.5 flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center justify-between text-[11px] sm:text-xs gap-2">
             <span className="font-medium text-slate-200 truncate">
@@ -633,7 +633,7 @@ export default function VotePage() {
                     ? 'text-emerald-400 scale-110'
                     : pickOutcome === 'minority'
                     ? 'text-amber-400 scale-105'
-                    : 'text-indigo-400'
+                    : 'text-[#837ffb]'
                 }`}
               >
                 {reliabilityTo100(reliability)}%
@@ -641,9 +641,9 @@ export default function VotePage() {
             </span>
           </div>
           {!unlocked && (
-            <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
               <div
-                className="h-full bg-indigo-500 transition-all"
+                className="h-full bar-accent transition-all"
                 style={{ width: `${quotaPct}%` }}
               />
             </div>
@@ -653,7 +653,7 @@ export default function VotePage() {
         {unlocked && (
           <Link
             href="/profile"
-            className="shrink-0 px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-lg transition"
+            className="shrink-0 px-3 py-1 btn-accent text-xs font-semibold rounded-lg transition"
           >
             {t.myRank}
           </Link>
@@ -662,8 +662,8 @@ export default function VotePage() {
 
       <p className="hidden sm:block text-center text-xs text-slate-400 mb-3">
         {t.desktopHint}{' '}
-        <kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">←</kbd>{' '}
-        <kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200">→</kbd>
+        <kbd className="px-1.5 py-0.5 bg-black border border-[#4743bf]/35 rounded text-slate-200">←</kbd>{' '}
+        <kbd className="px-1.5 py-0.5 bg-black border border-[#4743bf]/35 rounded text-slate-200">→</kbd>
       </p>
 
       <div
@@ -676,12 +676,12 @@ export default function VotePage() {
         {renderCard(pair.b, 'b')}
 
         <div
-          className={`flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-slate-950 border-2 text-white text-xs font-extrabold shadow-xl pointer-events-none transition-all duration-200 ${
+          className={`flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black border-2 text-white text-xs font-extrabold shadow-[0_0_20px_rgba(71,67,191,0.55)] pointer-events-none transition-all duration-200 ${
             pickOutcome === 'match'
               ? 'border-emerald-400 scale-90 opacity-60'
               : pickOutcome === 'minority'
               ? 'border-amber-400 scale-90 opacity-60'
-              : 'border-indigo-500 scale-100 opacity-100'
+              : 'border-[#4743bf] scale-100 opacity-100'
           }`}
         >
           VS
@@ -693,7 +693,7 @@ export default function VotePage() {
           className={`fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full text-xs font-medium shadow-xl border backdrop-blur ${
             toast.tone === 'warn'
               ? 'bg-amber-950/90 border-amber-700 text-amber-200'
-              : 'bg-indigo-950/90 border-indigo-700 text-indigo-200'
+              : 'bg-[#100c88]/90 border-[#837ffb]/60 text-white'
           }`}
         >
           {toast.text}
@@ -725,11 +725,11 @@ export default function VotePage() {
       {reportTarget && (
         <div
           onClick={() => setReportTarget(null)}
-          className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl p-6 w-full max-w-sm shadow-xl"
+            className="surface-solid text-slate-100 rounded-2xl p-6 w-full max-w-sm shadow-2xl"
           >
             <h2 className="text-lg font-bold mb-1 text-white">{t.reportTitle}</h2>
             <p className="text-sm text-slate-400 mb-4">{t.reportSubtitle}</p>
@@ -740,8 +740,8 @@ export default function VotePage() {
                   key={reason.value}
                   className={`flex items-center gap-3 border rounded-xl px-3 py-2.5 cursor-pointer transition ${
                     reportReason === reason.value
-                      ? 'border-indigo-500 bg-indigo-950/60'
-                      : 'border-slate-700 hover:bg-slate-800'
+                      ? 'border-[#837ffb] bg-[#100c88]/35'
+                      : 'border-[#4743bf]/30 hover:bg-[#100c88]/20'
                   }`}
                 >
                   <input
@@ -750,7 +750,7 @@ export default function VotePage() {
                     value={reason.value}
                     checked={reportReason === reason.value}
                     onChange={() => setReportReason(reason.value)}
-                    className="accent-indigo-500"
+                    className="accent-[#4743bf]"
                   />
                   <span className="text-sm text-slate-200">{reason.label}</span>
                 </label>
@@ -761,7 +761,7 @@ export default function VotePage() {
               <button
                 type="button"
                 onClick={() => setReportTarget(null)}
-                className="flex-1 py-2.5 border border-slate-700 rounded-xl text-slate-300 hover:bg-slate-800 transition cursor-pointer"
+                className="flex-1 py-2.5 border border-[#4743bf]/35 rounded-xl text-slate-300 hover:bg-[#100c88]/25 transition cursor-pointer"
               >
                 {t.cancel}
               </button>

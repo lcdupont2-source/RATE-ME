@@ -37,12 +37,12 @@ export default function Navbar() {
   return (
     <>
       {/* En-tête compact (mobile & desktop) */}
-      <nav className="sticky top-0 z-30 h-12 sm:h-14 flex items-center justify-between px-4 sm:px-6 bg-slate-950/90 backdrop-blur border-b border-slate-800/80">
+      <nav className="sticky top-0 z-30 h-12 sm:h-14 flex items-center justify-between px-4 sm:px-6 bg-black/80 backdrop-blur-md border-b border-[#4743bf]/25">
         <Link
           href={user ? '/vote' : '/'}
           className="text-lg sm:text-xl font-bold text-white tracking-tight flex items-center gap-1.5"
         >
-          <span className="inline-block w-2 h-2 rounded-full bg-indigo-500" />
+          <span className="inline-block w-2 h-2 rounded-full bg-[#4743bf] shadow-[0_0_10px_#4743bf]" />
           <span>RateMe</span>
         </Link>
 
@@ -70,14 +70,14 @@ export default function Navbar() {
             <div
               role="group"
               aria-label="Language switcher"
-              className="inline-flex items-center rounded-lg bg-slate-900 border border-slate-800 p-0.5 text-[11px] font-semibold"
+              className="inline-flex items-center rounded-lg bg-black border border-[#4743bf]/30 p-0.5 text-[11px] font-semibold"
             >
               <button
                 type="button"
                 onClick={() => setLocale('fr')}
                 className={`px-2 py-1 rounded-md transition cursor-pointer ${
                   locale === 'fr'
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-[#100c88] text-white shadow-xs'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -88,7 +88,7 @@ export default function Navbar() {
                 onClick={() => setLocale('en')}
                 className={`px-2 py-1 rounded-md transition cursor-pointer ${
                   locale === 'en'
-                    ? 'bg-indigo-600 text-white shadow-xs'
+                    ? 'bg-[#100c88] text-white shadow-xs'
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
@@ -101,7 +101,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={handleLogout}
-              className="px-3 py-1.5 sm:px-3.5 sm:py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer"
+              className="px-3 py-1.5 sm:px-3.5 sm:py-1.5 bg-black hover:bg-[#100c88]/30 text-slate-200 border border-[#4743bf]/35 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer"
             >
               {t.signOut}
             </button>
@@ -109,7 +109,7 @@ export default function Navbar() {
             pathname !== '/' && (
               <Link
                 href="/"
-                className="px-3 py-1.5 sm:px-3.5 sm:py-1.5 bg-indigo-600 text-white rounded-lg text-xs sm:text-sm font-medium hover:bg-indigo-500 transition"
+                className="px-3 py-1.5 sm:px-3.5 sm:py-1.5 btn-accent rounded-lg text-xs sm:text-sm font-medium transition"
               >
                 {t.signIn}
               </Link>
@@ -119,7 +119,7 @@ export default function Navbar() {
       </nav>
 
       {/* Barre d'onglets fixe en bas sur smartphone */}
-      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur border-t border-slate-800/90 pb-[env(safe-area-inset-bottom)]">
+      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-black/90 backdrop-blur-md border-t border-[#4743bf]/25 pb-[env(safe-area-inset-bottom)]">
         <div className="grid grid-cols-3 h-15">
           {navItems.map((item) => {
             const active = pathname === item.href;
@@ -128,7 +128,7 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={`flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition ${
-                  active ? 'text-indigo-400' : 'text-slate-400 active:text-white'
+                  active ? 'text-[#837ffb]' : 'text-slate-400 active:text-white'
                 }`}
               >
                 <span className="text-base leading-none">{item.icon}</span>

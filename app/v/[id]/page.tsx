@@ -68,14 +68,14 @@ export default function VerifyScorePage() {
   if (!record) {
     return (
       <main className="max-w-md mx-auto py-16 px-5 text-center space-y-4">
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-2xl">
+        <div className="w-14 h-14 mx-auto rounded-2xl surface-card flex items-center justify-center text-2xl">
           🔎
         </div>
         <h1 className="text-xl font-bold text-white">{t.notFoundTitle}</h1>
         <p className="text-sm text-slate-400 leading-relaxed">{t.notFoundDesc}</p>
         <Link
           href="/"
-          className="inline-block px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
+          className="inline-block px-5 py-2.5 btn-accent text-sm font-semibold rounded-xl transition"
         >
           {t.ctaBtn}
         </Link>
@@ -92,10 +92,10 @@ export default function VerifyScorePage() {
 
   return (
     <main className="max-w-md mx-auto py-8 sm:py-12 px-4 w-full">
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-6 relative overflow-hidden">
+      <div className="surface-card rounded-2xl p-6 shadow-2xl shadow-black/80 space-y-6 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-emerald-500/10 blur-3xl"
+          className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-[#4743bf]/20 blur-3xl"
         />
 
         {/* Badge d'authentification live */}
@@ -111,10 +111,10 @@ export default function VerifyScorePage() {
             <img
               src={record.image_url}
               alt={record.pseudo ?? 'Portrait'}
-              className="w-24 h-24 rounded-full object-cover object-[center_20%] mx-auto ring-2 ring-indigo-500/60 shadow-lg"
+              className="w-24 h-24 rounded-full object-cover object-[center_20%] mx-auto ring-2 ring-[#4743bf]/80 shadow-[0_0_24px_-4px_rgba(71,67,191,0.55)]"
             />
           ) : (
-            <div className="w-20 h-20 rounded-full bg-slate-950 border border-slate-800 flex items-center justify-center mx-auto text-2xl">
+            <div className="w-20 h-20 rounded-full bg-black border border-[#4743bf]/35 flex items-center justify-center mx-auto text-2xl">
               🛡️
             </div>
           )}
@@ -131,13 +131,13 @@ export default function VerifyScorePage() {
           <p className="text-[11px] uppercase tracking-wider text-slate-400">{t.liveRankLabel}</p>
           {topPct !== null && betterThanPct !== null ? (
             <>
-              <p className="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-white to-emerald-300">
+              <p className="text-5xl font-extrabold text-transparent bg-clip-text grad-accent-text">
                 Top {topPct} %
               </p>
-              <p className="text-sm font-medium text-emerald-300">{t.betterThan(betterThanPct)}</p>
+              <p className="text-sm font-medium text-[#b6b4ff]">{t.betterThan(betterThanPct)}</p>
             </>
           ) : (
-            <p className="text-3xl font-extrabold text-indigo-300">
+            <p className="text-3xl font-extrabold text-[#b6b4ff]">
               {normalizedScore.toFixed(1)} / 100
             </p>
           )}
@@ -145,15 +145,15 @@ export default function VerifyScorePage() {
 
         {/* Statistiques vérifiées */}
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5">
+          <div className="bg-black/80 border border-[#4743bf]/25 rounded-xl p-2.5">
             <p className="text-[11px] text-slate-400">{t.duels}</p>
             <p className="text-lg font-bold text-white">{record.duels_count}</p>
           </div>
-          <div className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5">
+          <div className="bg-black/80 border border-[#4743bf]/25 rounded-xl p-2.5">
             <p className="text-[11px] text-slate-400">{t.avgScore}</p>
-            <p className="text-lg font-bold text-indigo-300">{normalizedScore.toFixed(1)}</p>
+            <p className="text-lg font-bold text-[#837ffb]">{normalizedScore.toFixed(1)}</p>
           </div>
-          <div className="bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5">
+          <div className="bg-black/80 border border-[#4743bf]/25 rounded-xl p-2.5">
             <p className="text-[11px] text-slate-400">{t.winRate}</p>
             <p className="text-lg font-bold text-emerald-300">{winRate} %</p>
           </div>
@@ -164,11 +164,11 @@ export default function VerifyScorePage() {
         </p>
 
         {/* CTA viral */}
-        <div className="pt-2 border-t border-slate-800 text-center space-y-2">
+        <div className="pt-2 border-t border-[#4743bf]/25 text-center space-y-2">
           <p className="text-xs text-slate-400">{t.ctaPrompt}</p>
           <Link
             href="/"
-            className="block w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition"
+            className="block w-full py-3 btn-accent text-sm font-semibold rounded-xl transition"
           >
             {t.ctaBtn}
           </Link>

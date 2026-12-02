@@ -205,14 +205,14 @@ function GoogleLanding() {
       {/* Halo lumineux discret en arrière-plan */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[34rem] h-[22rem] rounded-full bg-indigo-600/15 blur-3xl"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[34rem] h-[22rem] rounded-full bg-[#4743bf]/22 blur-3xl"
       />
 
       <div className="relative max-w-lg mx-auto px-5 py-10 sm:py-16 flex flex-col items-center">
         {/* Titre principal */}
         <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-center text-white leading-[1.12] mb-4">
           {t.headlineTop}
-          <span className="block text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-violet-300 to-emerald-300">
+          <span className="block text-transparent bg-clip-text grad-accent-text">
             {t.headlineAccent}
           </span>
         </h1>
@@ -222,7 +222,7 @@ function GoogleLanding() {
         </p>
 
         {/* Carte de connexion rassurante */}
-        <div className="w-full bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-2xl shadow-black/40 backdrop-blur">
+        <div className="w-full surface-card rounded-2xl p-6 shadow-2xl shadow-black/80">
           {GOOGLE_CLIENT_ID ? (
             <div className="w-full flex flex-col items-center">
               <div
@@ -230,7 +230,7 @@ function GoogleLanding() {
                 className="w-full min-h-[44px] flex items-center justify-center"
               />
               {submitting && (
-                <p className="mt-2.5 text-xs text-indigo-300">{t.googleLoading}</p>
+                <p className="mt-2.5 text-xs text-[#b6b4ff]">{t.googleLoading}</p>
               )}
             </div>
           ) : (
@@ -273,24 +273,24 @@ function GoogleLanding() {
           {/* Micro-rassurances sur une seule ligne */}
           <div className="mt-4 flex flex-nowrap items-center justify-center gap-x-3 sm:gap-x-4 text-[11px] sm:text-xs text-slate-400 whitespace-nowrap">
             <span className="inline-flex items-center gap-1">
-              <span className="text-emerald-400">✓</span> {t.reassuranceFree}
+              <span className="text-[#837ffb]">✓</span> {t.reassuranceFree}
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="text-emerald-400">✓</span> {t.reassuranceAnon}
+              <span className="text-[#837ffb]">✓</span> {t.reassuranceAnon}
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="text-emerald-400">✓</span> {t.reassuranceDelete}
+              <span className="text-[#837ffb]">✓</span> {t.reassuranceDelete}
             </span>
           </div>
         </div>
 
         {/* Aperçu visuel minimaliste du concept avec portraits abstraits */}
-        <div className="w-full mt-8 bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4">
+        <div className="w-full mt-8 surface-card rounded-2xl p-4">
           <div className="grid grid-cols-2 gap-2.5 relative">
-            <div className="h-28 rounded-xl bg-gradient-to-br from-indigo-950/90 via-slate-900 to-slate-950 border border-slate-800 flex flex-col items-center justify-center gap-2">
-              <div className="w-12 h-12 rounded-full bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center">
+            <div className="h-28 rounded-xl bg-gradient-to-br from-[#100c88]/45 via-black to-black border border-[#4743bf]/30 flex flex-col items-center justify-center gap-2">
+              <div className="w-12 h-12 rounded-full bg-[#4743bf]/15 border border-[#837ffb]/35 flex items-center justify-center">
                 <svg
-                  className="w-7 h-7 text-indigo-300"
+                  className="w-7 h-7 text-[#b6b4ff]"
                   viewBox="0 0 32 32"
                   fill="none"
                   aria-hidden="true"
@@ -306,10 +306,10 @@ function GoogleLanding() {
               </div>
               <span className="text-xs font-medium text-slate-200">{t.previewA}</span>
             </div>
-            <div className="h-28 rounded-xl bg-gradient-to-br from-slate-950 via-slate-900 to-violet-950/85 border border-slate-800 flex flex-col items-center justify-center gap-2">
-              <div className="w-12 h-12 rounded-full bg-violet-500/15 border border-violet-400/30 flex items-center justify-center">
+            <div className="h-28 rounded-xl bg-gradient-to-br from-black via-black to-[#4743bf]/35 border border-[#4743bf]/30 flex flex-col items-center justify-center gap-2">
+              <div className="w-12 h-12 rounded-full bg-[#4743bf]/15 border border-[#837ffb]/35 flex items-center justify-center">
                 <svg
-                  className="w-7 h-7 text-violet-300"
+                  className="w-7 h-7 text-[#b6b4ff]"
                   viewBox="0 0 32 32"
                   fill="none"
                   aria-hidden="true"
@@ -325,7 +325,7 @@ function GoogleLanding() {
               </div>
               <span className="text-xs font-medium text-slate-200">{t.previewB}</span>
             </div>
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-950 border border-indigo-500/80 flex items-center justify-center text-[10px] font-bold text-indigo-300 shadow">
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black border border-[#4743bf] flex items-center justify-center text-[10px] font-bold text-[#b6b4ff] shadow-[0_0_16px_rgba(71,67,191,0.5)]">
               VS
             </div>
           </div>
@@ -336,9 +336,9 @@ function GoogleLanding() {
           {t.steps.map((step) => (
             <div
               key={step.num}
-              className="flex items-start gap-3.5 bg-slate-900/40 border border-slate-800/70 rounded-xl p-4"
+              className="flex items-start gap-3.5 surface-card rounded-xl p-4"
             >
-              <span className="shrink-0 text-xs font-mono font-semibold text-indigo-400 bg-indigo-950/70 border border-indigo-900/70 px-2 py-1 rounded-lg">
+              <span className="shrink-0 text-xs font-mono font-semibold text-white bg-[#100c88] border border-[#4743bf]/50 px-2 py-1 rounded-lg">
                 {step.num}
               </span>
               <div className="space-y-0.5">
@@ -354,7 +354,7 @@ function GoogleLanding() {
           <p className="text-xs text-slate-500 max-w-sm leading-relaxed">{t.privacyLine}</p>
           <Link
             href="/rules"
-            className="inline-flex items-center gap-1 text-xs font-medium text-indigo-400 hover:text-indigo-300 transition"
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#837ffb] hover:text-[#b6b4ff] transition"
           >
             <span>{t.learnMore}</span>
             <span aria-hidden="true">→</span>

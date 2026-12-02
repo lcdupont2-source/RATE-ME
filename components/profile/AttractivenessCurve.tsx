@@ -121,7 +121,7 @@ export default function AttractivenessCurve({
     setHoverScore(score);
   };
 
-  const card = 'bg-slate-900 border border-slate-800 rounded-2xl p-5 mt-4';
+  const card = 'surface-card rounded-2xl p-5 mt-4';
 
   if (!canShowCurve) return null;
 
@@ -154,7 +154,7 @@ export default function AttractivenessCurve({
     <div className={card}>
       <p className="text-center text-xs uppercase tracking-wider text-slate-400 mb-1">{t.title}</p>
       <p className="text-center text-sm text-slate-200 mb-3">
-        <strong className="text-indigo-400">Top {myTop} %</strong> — {t.summaryPrefix}{' '}
+        <strong className="text-[#837ffb]">Top {myTop} %</strong> — {t.summaryPrefix}{' '}
         <strong className="text-white">{myPct} %</strong> {t.summarySuffix}
       </p>
 
@@ -171,30 +171,34 @@ export default function AttractivenessCurve({
           <clipPath id="attr-clip">
             <rect x={0} y={0} width={xOf(active)} height={H} />
           </clipPath>
+          <linearGradient id="attr-fill" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#100c88" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#4743bf" stopOpacity="0.85" />
+          </linearGradient>
         </defs>
 
-        <path d={curve.area} fill="#1e293b" />
-        <path d={curve.area} fill="#6366f1" fillOpacity={0.55} clipPath="url(#attr-clip)" />
-        <path d={curve.line} fill="none" stroke="#818cf8" strokeWidth={2} />
-        <line x1={PAD_X} y1={BASE} x2={W - PAD_X} y2={BASE} stroke="#475569" strokeWidth={1} />
+        <path d={curve.area} fill="#0c0b1d" />
+        <path d={curve.area} fill="url(#attr-fill)" clipPath="url(#attr-clip)" />
+        <path d={curve.line} fill="none" stroke="#837ffb" strokeWidth={2} />
+        <line x1={PAD_X} y1={BASE} x2={W - PAD_X} y2={BASE} stroke="rgba(131,127,251,0.35)" strokeWidth={1} />
 
         <line
           x1={xOf(myScore)}
           y1={markerY}
           x2={xOf(myScore)}
           y2={BASE}
-          stroke="#e0e7ff"
+          stroke="#ffffff"
           strokeWidth={1.5}
           strokeDasharray="3 3"
         />
-        <circle cx={xOf(myScore)} cy={markerY} r={4} fill="#e0e7ff" />
+        <circle cx={xOf(myScore)} cy={markerY} r={4} fill="#ffffff" />
         <text
           x={xOf(myScore)}
           y={Math.max(12, markerY - 8)}
           textAnchor="middle"
           fontSize={11}
           fontWeight="bold"
-          fill="#e0e7ff"
+          fill="#ffffff"
         >
           {t.you}
         </text>
@@ -209,7 +213,7 @@ export default function AttractivenessCurve({
               stroke="#94a3b8"
               strokeWidth={1}
             />
-            <circle cx={xOf(hoverScore)} cy={curve.yAt(hoverScore)} r={3.5} fill="#a5b4fc" />
+            <circle cx={xOf(hoverScore)} cy={curve.yAt(hoverScore)} r={3.5} fill="#b6b4ff" />
           </>
         )}
 

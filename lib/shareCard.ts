@@ -65,55 +65,34 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
     input.duelsCount > 0 ? Math.round((input.winsCount / input.duelsCount) * 100) : 0;
   const stabilityPct = rdToPrecisionPct(input.rd);
 
-  // 1. Fond dégradé sombre propre à RateMe (slate-950 -> indigo profond -> émeraude subtil)
-  const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-  bgGrad.addColorStop(0, '#020617');
-  bgGrad.addColorStop(0.52, '#0b1126');
-  bgGrad.addColorStop(1, '#041218');
-  ctx.fillStyle = bgGrad;
+  // 1. Fond noir OLED #000000 + Texture Aurore & Halos (#100C88 / #4743BF)
+  ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, W, H);
 
-  // Halos lumineux ambiants (style PnL premium)
-  const topGlow = ctx.createRadialGradient(220, 180, 20, 220, 180, 560);
-  topGlow.addColorStop(0, 'rgba(99, 102, 241, 0.28)');
-  topGlow.addColorStop(1, 'rgba(99, 102, 241, 0)');
+  const topGlow = ctx.createRadialGradient(180, 220, 20, 180, 220, 620);
+  topGlow.addColorStop(0, 'rgba(71, 67, 191, 0.36)');
+  topGlow.addColorStop(1, 'rgba(71, 67, 191, 0)');
   ctx.fillStyle = topGlow;
   ctx.fillRect(0, 0, W, H);
 
-  const bottomGlow = ctx.createRadialGradient(880, 1140, 20, 880, 1140, 520);
-  bottomGlow.addColorStop(0, 'rgba(16, 185, 129, 0.22)');
-  bottomGlow.addColorStop(1, 'rgba(16, 185, 129, 0)');
+  const bottomGlow = ctx.createRadialGradient(910, 1140, 20, 910, 1140, 620);
+  bottomGlow.addColorStop(0, 'rgba(16, 12, 136, 0.56)');
+  bottomGlow.addColorStop(1, 'rgba(16, 12, 136, 0)');
   ctx.fillStyle = bottomGlow;
   ctx.fillRect(0, 0, W, H);
 
-  // Grille technique très subtile
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
-  ctx.lineWidth = 1;
-  for (let gx = 48; gx < W; gx += 48) {
-    ctx.beginPath();
-    ctx.moveTo(gx, 0);
-    ctx.lineTo(gx, H);
-    ctx.stroke();
-  }
-  for (let gy = 48; gy < H; gy += 48) {
-    ctx.beginPath();
-    ctx.moveTo(0, gy);
-    ctx.lineTo(W, gy);
-    ctx.stroke();
-  }
-
-  // Cadre intérieur verre dépoli
+  // Cadre intérieur noir OLED translucide avec filet cobalt
   drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 42);
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.56)';
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.72)';
   ctx.fill();
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+  ctx.strokeStyle = 'rgba(131, 127, 251, 0.28)';
   ctx.lineWidth = 2;
   ctx.stroke();
 
   // 2. En-tête : Logo RateMe + Badge Vérifié
   ctx.beginPath();
   ctx.arc(118, 126, 11, 0, Math.PI * 2);
-  ctx.fillStyle = '#6366f1';
+  ctx.fillStyle = '#4743bf';
   ctx.fill();
 
   ctx.font = '700 44px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
@@ -146,14 +125,15 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
       const cy = 348;
       const r = 152;
 
-      // Anneau dégradé lumineux autour du cercle
+      // Anneau dégradé cobalt lumineux autour du cercle
       const ringGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-      ringGrad.addColorStop(0, '#818cf8');
-      ringGrad.addColorStop(1, '#34d399');
+      ringGrad.addColorStop(0, '#100c88');
+      ringGrad.addColorStop(0.5, '#4743bf');
+      ringGrad.addColorStop(1, '#837ffb');
 
       ctx.save();
-      ctx.shadowColor = 'rgba(99, 102, 241, 0.35)';
-      ctx.shadowBlur = 30;
+      ctx.shadowColor = 'rgba(71, 67, 191, 0.55)';
+      ctx.shadowBlur = 34;
       ctx.beginPath();
       ctx.arc(cx, cy, r + 7, 0, Math.PI * 2);
       ctx.fillStyle = ringGrad;
@@ -207,12 +187,12 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
     ctx.font = '600 28px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     const nameW = ctx.measureText(displayName).width + 64;
     drawRoundedRect(ctx, (W - nameW) / 2, 286, nameW, 58, 29);
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx.strokeStyle = 'rgba(131, 127, 251, 0.35)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = '#e2e8f0';
     ctx.textAlign = 'center';
     ctx.fillText(displayName, W / 2, 316);
   }
@@ -230,9 +210,9 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
   const heroFontSize = photoDrawn ? 126 : 144;
   const heroCenterY = heroBaseY + (photoDrawn ? 98 : 114);
   const heroGrad = ctx.createLinearGradient(260, heroCenterY - 60, 820, heroCenterY + 60);
-  heroGrad.addColorStop(0, '#a5b4fc');
+  heroGrad.addColorStop(0, '#837ffb');
   heroGrad.addColorStop(0.5, '#ffffff');
-  heroGrad.addColorStop(1, '#6ee7b7');
+  heroGrad.addColorStop(1, '#4743bf');
 
   ctx.font = `800 ${heroFontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
   ctx.fillStyle = heroGrad;
@@ -240,7 +220,7 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
 
   const subtitleY = heroBaseY + (photoDrawn ? 182 : 210);
   ctx.font = '600 35px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-  ctx.fillStyle = '#6ee7b7';
+  ctx.fillStyle = '#b6b4ff';
   ctx.fillText(
     isFr
       ? `Mieux que ${betterThanPct} % des utilisateurs`
@@ -255,13 +235,14 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
   const barW = W - 272;
   const barH = 16;
   drawRoundedRect(ctx, barX, barY, barW, barH, 8);
-  ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
   ctx.fill();
 
   const fillW = Math.max(barH, (barW * betterThanPct) / 100);
   const barGrad = ctx.createLinearGradient(barX, barY, barX + barW, barY);
-  barGrad.addColorStop(0, '#4f46e5');
-  barGrad.addColorStop(1, '#34d399');
+  barGrad.addColorStop(0, '#100c88');
+  barGrad.addColorStop(0.6, '#4743bf');
+  barGrad.addColorStop(1, '#837ffb');
   drawRoundedRect(ctx, barX, barY, fillW, barH, 8);
   ctx.fillStyle = barGrad;
   ctx.fill();
@@ -283,7 +264,7 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
     {
       label: isFr ? 'SCORE MOYEN' : 'AVG SCORE',
       value: `${normalizedScore.toFixed(1)}/100`,
-      accent: '#a5b4fc',
+      accent: '#837ffb',
     },
     {
       label: isFr ? 'VICTOIRES' : 'WIN RATE',
@@ -295,9 +276,9 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
   tiles.forEach((tile, i) => {
     const tx = startX + i * (tileW + cardGap);
     drawRoundedRect(ctx, tx, statsY, tileW, tileH, 24);
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.85)';
     ctx.fill();
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+    ctx.strokeStyle = 'rgba(71, 67, 191, 0.34)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
@@ -313,7 +294,7 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
 
   // 6. Pied de carte : Lien du site + Stabilité + QR Code d'authentification
   const footerLineY = H - 278;
-  ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+  ctx.strokeStyle = 'rgba(71, 67, 191, 0.30)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(96, footerLineY);
@@ -358,7 +339,7 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
     width: qrBoxSize - 20,
     margin: 1,
     color: {
-      dark: '#020617',
+      dark: '#000000',
       light: '#ffffff',
     },
   });

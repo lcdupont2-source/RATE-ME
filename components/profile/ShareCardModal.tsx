@@ -150,7 +150,7 @@ export default function ShareCardModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-slate-900 border border-slate-800 text-slate-100 rounded-2xl p-5 w-full max-w-md shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
+        className="surface-solid text-slate-100 rounded-2xl p-5 w-full max-w-md shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -168,7 +168,7 @@ export default function ShareCardModal({
         </div>
 
         {/* Aperçu en direct de la carte PnL */}
-        <div className="relative w-full aspect-[4/5] rounded-xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center">
+        <div className="relative w-full aspect-[4/5] rounded-xl overflow-hidden bg-black border border-[#4743bf]/30 flex items-center justify-center">
           {previewUrl ? (
             <img
               src={previewUrl}
@@ -190,8 +190,8 @@ export default function ShareCardModal({
               onClick={() => setIncludePhoto((v) => !v)}
               className={`py-2 px-3 rounded-xl border text-xs font-medium transition cursor-pointer ${
                 includePhoto
-                  ? 'bg-indigo-600/20 border-indigo-500 text-indigo-200'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#100c88]/40 border-[#837ffb] text-white'
+                  : 'bg-black border-[#4743bf]/25 text-slate-400 hover:text-slate-200'
               }`}
             >
               {includePhoto ? `✓ ${t.withPhoto}` : t.withoutPhoto}
@@ -204,8 +204,8 @@ export default function ShareCardModal({
               onClick={() => setIncludePseudo((v) => !v)}
               className={`py-2 px-3 rounded-xl border text-xs font-medium transition cursor-pointer ${
                 includePseudo
-                  ? 'bg-indigo-600/20 border-indigo-500 text-indigo-200'
-                  : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#100c88]/40 border-[#837ffb] text-white'
+                  : 'bg-black border-[#4743bf]/25 text-slate-400 hover:text-slate-200'
               }`}
             >
               {includePseudo ? `✓ ${t.withPseudo}` : t.anonymousCard}
@@ -219,7 +219,7 @@ export default function ShareCardModal({
             type="button"
             onClick={handleNativeShare}
             disabled={generating || !cardBlob}
-            className="flex-1 py-3 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50 cursor-pointer"
+            className="flex-1 py-3 btn-accent text-sm font-semibold rounded-xl transition disabled:opacity-50 cursor-pointer"
           >
             {t.shareBtn}
           </button>
@@ -227,7 +227,7 @@ export default function ShareCardModal({
             type="button"
             onClick={handleDownload}
             disabled={generating || !previewUrl}
-            className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50 cursor-pointer"
+            className="flex-1 py-3 bg-black hover:bg-[#100c88]/25 border border-[#4743bf]/35 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50 cursor-pointer"
           >
             {t.downloadBtn}
           </button>
@@ -236,7 +236,7 @@ export default function ShareCardModal({
         <button
           type="button"
           onClick={handleCopyVerifyLink}
-          className="w-full py-2 text-xs text-slate-400 hover:text-indigo-300 transition cursor-pointer"
+          className="w-full py-2 text-xs text-slate-400 hover:text-[#b6b4ff] transition cursor-pointer"
         >
           🔗 {t.copyVerifyLink}
         </button>

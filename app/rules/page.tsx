@@ -14,18 +14,18 @@ export default function RulesPage() {
         <p className="text-slate-400 text-sm">{t.subtitle}</p>
       </header>
 
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-3">
-        <h2 className="text-lg sm:text-xl font-semibold text-indigo-400">{t.s1Title}</h2>
+      <section className="surface-card rounded-2xl p-6 space-y-3">
+        <h2 className="text-lg sm:text-xl font-semibold text-[#837ffb]">{t.s1Title}</h2>
         <p className="text-sm font-semibold text-white">{t.s1Lead}</p>
         <p className="text-slate-300 leading-relaxed text-sm">{t.s1Body}</p>
-        <div className="bg-indigo-950/50 border border-indigo-800/60 rounded-xl p-3.5 text-sm text-indigo-200">
+        <div className="bg-[#100c88]/25 border border-[#4743bf]/50 rounded-xl p-3.5 text-sm text-[#d8d7ff]">
           <strong className="text-white">{t.s1QuotaBold}</strong> {t.s1QuotaText}
         </div>
       </section>
 
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+      <section className="surface-card rounded-2xl p-6 space-y-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-semibold text-indigo-400">{t.s2Title}</h2>
+          <h2 className="text-lg sm:text-xl font-semibold text-[#837ffb]">{t.s2Title}</h2>
           <p className="text-sm font-semibold text-white mt-2">{t.s2Lead}</p>
           <p className="text-slate-300 leading-relaxed text-sm mt-1">{t.s2Intro}</p>
         </div>
@@ -39,10 +39,10 @@ export default function RulesPage() {
         </ul>
       </section>
 
-      <section className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+      <section className="surface-card rounded-2xl p-6 space-y-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-semibold text-indigo-400">{t.s3Title}</h2>
-          <p className="text-sm font-semibold text-emerald-300 mt-2">{t.s3Lead}</p>
+          <h2 className="text-lg sm:text-xl font-semibold text-[#837ffb]">{t.s3Title}</h2>
+          <p className="text-sm font-semibold text-[#b6b4ff] mt-2">{t.s3Lead}</p>
         </div>
 
         <ul className="space-y-3 text-sm text-slate-300 leading-relaxed">

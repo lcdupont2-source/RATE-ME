@@ -24,16 +24,20 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#020617",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased bg-black`}
     >
-      <body className="min-h-dvh flex flex-col bg-slate-950 text-slate-100">
+      <body className="min-h-dvh flex flex-col bg-transparent text-slate-100">
+        <div
+          aria-hidden="true"
+          className="aurora-backdrop pointer-events-none fixed inset-0 -z-10"
+        />
         <LanguageProvider>
           <Navbar />
           <div className="flex-1 flex flex-col pb-16 sm:pb-0">{children}</div>
