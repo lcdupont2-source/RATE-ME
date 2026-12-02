@@ -45,7 +45,17 @@ html[data-theme="light"] {
 html {
   background-color: var(--background);
   color-scheme: dark;
-  transition: background-color 220ms ease, color 220ms ease;
+  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1), color 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Transition globale fluide uniquement pendant le basculement Nuit <-> Jour */
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow, opacity, transform !important;
+  transition-duration: 380ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 body {
@@ -54,22 +64,46 @@ body {
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Texture Aurore & Halos (0 Ko · pur CSS, fixe sur mobile & desktop) */
+/* Texture Aurore & Halos avec fondu croisé GPU (0 Ko · pur CSS, fixe sur mobile & desktop) */
 .aurora-backdrop {
   background-color: #000000;
-  background-image:
-    radial-gradient(circle at 15% 18%, rgba(71, 67, 191, 0.30), transparent 52%),
-    radial-gradient(circle at 88% 85%, rgba(16, 12, 136, 0.54), transparent 56%),
-    radial-gradient(ellipse 75% 42% at 50% -8%, rgba(71, 67, 191, 0.22), transparent 70%);
-  transition: background-color 240ms ease;
+  transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-theme="light"] .aurora-backdrop {
   background-color: #ffffff;
+}
+
+.aurora-layer-dark,
+.aurora-layer-light {
+  position: absolute;
+  inset: 0;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+.aurora-layer-dark {
+  background-image:
+    radial-gradient(circle at 15% 18%, rgba(71, 67, 191, 0.30), transparent 52%),
+    radial-gradient(circle at 88% 85%, rgba(16, 12, 136, 0.54), transparent 56%),
+    radial-gradient(ellipse 75% 42% at 50% -8%, rgba(71, 67, 191, 0.22), transparent 70%);
+  opacity: 1;
+}
+
+.aurora-layer-light {
   background-image:
     radial-gradient(circle at 15% 18%, rgba(0, 0, 0, 0.055), transparent 52%),
     radial-gradient(circle at 88% 85%, rgba(0, 0, 0, 0.075), transparent 56%),
     radial-gradient(ellipse 75% 42% at 50% -8%, rgba(0, 0, 0, 0.045), transparent 70%);
+  opacity: 0;
+}
+
+html[data-theme="light"] .aurora-layer-dark {
+  opacity: 0;
+}
+
+html[data-theme="light"] .aurora-layer-light {
+  opacity: 1;
 }
 
 /* Typographie sémantique Nuit / Jour */

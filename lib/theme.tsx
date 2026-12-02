@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -29,13 +29,31 @@ function applyDomTheme(mode: ThemeMode) {
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>('dark');
+  const transitionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const runSmoothTransition = useCallback((next: ThemeMode) => {
+    if (typeof document !== 'undefined') {
+      const root = document.documentElement;
+      root.classList.add('theme-transitioning');
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+      transitionTimerRef.current = setTimeout(() => {
+        root.classList.remove('theme-transitioning');
+      }, 460);
+    }
+    applyDomTheme(next);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (transitionTimerRef.current) clearTimeout(transitionTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved === 'light' || saved === 'dark') {
         applyDomTheme(saved);
-        // Sync React state after initial hydration to avoid mismatch
         queueMicrotask(() => setThemeState(saved));
       } else {
         applyDomTheme('dark');
@@ -45,20 +63,26 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setTheme = useCallback((next: ThemeMode) => {
-    setThemeState(next);
-    applyDomTheme(next);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, next);
-    } catch {
-      // Ignore storage quota / private mode errors
-    }
-  }, []);
+  const setTheme = useCallback(
+    (next: ThemeMode) => {
+      setThemeState((prev) => {
+        if (prev === next) return prev;
+        runSmoothTransition(next);
+        try {
+          window.localStorage.setItem(STORAGE_KEY, next);
+        } catch {
+          // Ignore storage quota / private mode errors
+        }
+        return next;
+      });
+    },
+    [runSmoothTransition]
+  );
 
   const toggleTheme = useCallback(() => {
     setThemeState((prev) => {
       const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
-      applyDomTheme(next);
+      runSmoothTransition(next);
       try {
         window.localStorage.setItem(STORAGE_KEY, next);
       } catch {
@@ -66,7 +90,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       }
       return next;
     });
-  }, []);
+  }, [runSmoothTransition]);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>

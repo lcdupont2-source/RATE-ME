@@ -236,9 +236,22 @@ export default function ShareCardModal({
         <button
           type="button"
           onClick={handleCopyVerifyLink}
-          className="w-full py-2 text-xs theme-muted hover:opacity-100 transition cursor-pointer"
+          className="w-full py-2 text-xs theme-muted hover:opacity-100 transition flex items-center justify-center gap-1.5 cursor-pointer"
         >
-          🔗 {t.copyVerifyLink}
+          <svg
+            className="w-3.5 h-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+          </svg>
+          <span>{t.copyVerifyLink}</span>
         </button>
 
         {statusNote && (

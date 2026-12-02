@@ -44,8 +44,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-dvh flex flex-col bg-transparent">
         <div
           aria-hidden="true"
-          className="aurora-backdrop pointer-events-none fixed inset-0 -z-10"
-        />
+          className="aurora-backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        >
+          <div className="aurora-layer-dark" />
+          <div className="aurora-layer-light" />
+        </div>
         <ThemeProvider>
           <LanguageProvider>
             <Navbar />
