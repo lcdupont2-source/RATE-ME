@@ -137,48 +137,48 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
   ctx.textAlign = 'center';
   ctx.fillText(badgeText, badgeX + badgeW / 2, 127);
 
-  // 3. Portrait rectangle arrondi (plus grand & mis en valeur)
+  // 3. Portrait circulaire généreux (centré sur le visage)
   let photoDrawn = false;
   if (input.includePhoto && input.photoUrl) {
     try {
       const img = await loadCorsImage(input.photoUrl);
-      const photoW = 300;
-      const photoH = 340;
-      const photoX = (W - photoW) / 2;
-      const photoY = 188;
-      const radius = 34;
+      const cx = W / 2;
+      const cy = 348;
+      const r = 152;
 
-      // Bordure dégradée lumineuse autour du portrait
-      const ringGrad = ctx.createLinearGradient(photoX, photoY, photoX + photoW, photoY + photoH);
+      // Anneau dégradé lumineux autour du cercle
+      const ringGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
       ringGrad.addColorStop(0, '#818cf8');
       ringGrad.addColorStop(1, '#34d399');
 
       ctx.save();
       ctx.shadowColor = 'rgba(99, 102, 241, 0.35)';
-      ctx.shadowBlur = 32;
-      drawRoundedRect(ctx, photoX - 5, photoY - 5, photoW + 10, photoH + 10, radius + 4);
+      ctx.shadowBlur = 30;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r + 7, 0, Math.PI * 2);
       ctx.fillStyle = ringGrad;
       ctx.fill();
       ctx.restore();
 
       ctx.save();
-      drawRoundedRect(ctx, photoX, photoY, photoW, photoH, radius);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
       ctx.clip();
 
-      // Recadrage portrait cover (centré à 20% du haut pour garder le visage bien cadré)
+      // Recadrage portrait centré sur le visage
       const imgRatio = img.naturalWidth / img.naturalHeight;
-      const boxRatio = photoW / photoH;
-      let drawW = photoW;
-      let drawH = photoH;
-      let offsetX = photoX;
-      let offsetY = photoY;
+      const targetSize = r * 2;
+      let drawW = targetSize;
+      let drawH = targetSize;
+      let offsetX = cx - r;
+      let offsetY = cy - r;
 
-      if (imgRatio > boxRatio) {
-        drawW = photoH * imgRatio;
-        offsetX = photoX - (drawW - photoW) / 2;
+      if (imgRatio > 1) {
+        drawW = targetSize * imgRatio;
+        offsetX = cx - drawW / 2;
       } else {
-        drawH = photoW / imgRatio;
-        offsetY = photoY - (drawH - photoH) * 0.2;
+        drawH = targetSize / imgRatio;
+        offsetY = cy - r - (drawH - targetSize) * 0.2;
       }
 
       ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
@@ -196,13 +196,13 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
       ? 'Profil anonyme'
       : 'Anonymous profile';
 
-  const heroBaseY = photoDrawn ? 634 : 420;
+  const heroBaseY = photoDrawn ? 614 : 420;
 
   if (photoDrawn) {
     ctx.font = '600 34px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillStyle = '#e2e8f0';
     ctx.textAlign = 'center';
-    ctx.fillText(displayName, W / 2, 574);
+    ctx.fillText(displayName, W / 2, 548);
   } else {
     ctx.font = '600 28px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     const nameW = ctx.measureText(displayName).width + 64;
