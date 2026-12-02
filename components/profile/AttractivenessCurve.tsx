@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { MIN_DUELS_FOR_STABILIZATION, glickoToNormalizedScore } from '@/lib/glicko';
 import { useLanguage, translations } from '@/lib/i18n';
+import { useTheme } from '@/lib/theme';
 
 type Props = {
   myRating: number | null;
@@ -32,6 +33,8 @@ export default function AttractivenessCurve({
   isUnlocked,
 }: Props) {
   const { locale } = useLanguage();
+  const { theme } = useTheme();
+  const isLight = theme === 'light';
   const t = translations[locale].curve;
 
   const [scores, setScores] = useState<number[] | null>(null);
@@ -128,7 +131,7 @@ export default function AttractivenessCurve({
   if (scores === null) {
     return (
       <div className={card}>
-        <p className="text-sm text-slate-400 text-center">{t.loading}</p>
+        <p className="text-sm theme-muted text-center">{t.loading}</p>
       </div>
     );
   }
@@ -136,7 +139,7 @@ export default function AttractivenessCurve({
   if (scores.length < MIN_PROFILES || !curve) {
     return (
       <div className={card}>
-        <p className="text-xs text-slate-400 text-center">
+        <p className="text-xs theme-muted text-center">
           {t.notEnough(scores.length, MIN_PROFILES)}
         </p>
       </div>
@@ -152,10 +155,10 @@ export default function AttractivenessCurve({
 
   return (
     <div className={card}>
-      <p className="text-center text-xs uppercase tracking-wider text-slate-400 mb-1">{t.title}</p>
-      <p className="text-center text-sm text-slate-200 mb-3">
-        <strong className="text-[#837ffb]">Top {myTop} %</strong> — {t.summaryPrefix}{' '}
-        <strong className="text-white">{myPct} %</strong> {t.summarySuffix}
+      <p className="text-center text-xs uppercase tracking-wider theme-muted mb-1">{t.title}</p>
+      <p className="text-center text-sm theme-body mb-3">
+        <strong className="theme-accent-text">Top {myTop} %</strong> — {t.summaryPrefix}{' '}
+        <strong className="theme-heading">{myPct} %</strong> {t.summarySuffix}
       </p>
 
       <svg
@@ -172,33 +175,40 @@ export default function AttractivenessCurve({
             <rect x={0} y={0} width={xOf(active)} height={H} />
           </clipPath>
           <linearGradient id="attr-fill" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#100c88" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#4743bf" stopOpacity="0.85" />
+            <stop offset="0%" stopColor={isLight ? '#000000' : '#100c88'} stopOpacity={isLight ? '0.18' : '0.9'} />
+            <stop offset="100%" stopColor={isLight ? '#18181b' : '#4743bf'} stopOpacity={isLight ? '0.32' : '0.85'} />
           </linearGradient>
         </defs>
 
-        <path d={curve.area} fill="#0c0b1d" />
+        <path d={curve.area} fill={isLight ? '#f4f4f5' : '#0c0b1d'} />
         <path d={curve.area} fill="url(#attr-fill)" clipPath="url(#attr-clip)" />
-        <path d={curve.line} fill="none" stroke="#837ffb" strokeWidth={2} />
-        <line x1={PAD_X} y1={BASE} x2={W - PAD_X} y2={BASE} stroke="rgba(131,127,251,0.35)" strokeWidth={1} />
+        <path d={curve.line} fill="none" stroke={isLight ? '#000000' : '#837ffb'} strokeWidth={2} />
+        <line
+          x1={PAD_X}
+          y1={BASE}
+          x2={W - PAD_X}
+          y2={BASE}
+          stroke={isLight ? 'rgba(0,0,0,0.18)' : 'rgba(131,127,251,0.35)'}
+          strokeWidth={1}
+        />
 
         <line
           x1={xOf(myScore)}
           y1={markerY}
           x2={xOf(myScore)}
           y2={BASE}
-          stroke="#ffffff"
+          stroke={isLight ? '#000000' : '#ffffff'}
           strokeWidth={1.5}
           strokeDasharray="3 3"
         />
-        <circle cx={xOf(myScore)} cy={markerY} r={4} fill="#ffffff" />
+        <circle cx={xOf(myScore)} cy={markerY} r={4} fill={isLight ? '#000000' : '#ffffff'} />
         <text
           x={xOf(myScore)}
           y={Math.max(12, markerY - 8)}
           textAnchor="middle"
           fontSize={11}
           fontWeight="bold"
-          fill="#ffffff"
+          fill={isLight ? '#000000' : '#ffffff'}
         >
           {t.you}
         </text>
@@ -210,25 +220,25 @@ export default function AttractivenessCurve({
               y1={8}
               x2={xOf(hoverScore)}
               y2={BASE}
-              stroke="#94a3b8"
+              stroke={isLight ? '#71717a' : '#94a3b8'}
               strokeWidth={1}
             />
-            <circle cx={xOf(hoverScore)} cy={curve.yAt(hoverScore)} r={3.5} fill="#b6b4ff" />
+            <circle cx={xOf(hoverScore)} cy={curve.yAt(hoverScore)} r={3.5} fill={isLight ? '#000000' : '#b6b4ff'} />
           </>
         )}
 
-        <text x={xOf(0)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#94a3b8">
+        <text x={xOf(0)} y={BASE + 16} textAnchor="middle" fontSize={10} fill={isLight ? '#6e6e73' : '#94a3b8'}>
           {t.start}
         </text>
-        <text x={xOf(50)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#94a3b8">
+        <text x={xOf(50)} y={BASE + 16} textAnchor="middle" fontSize={10} fill={isLight ? '#6e6e73' : '#94a3b8'}>
           {t.median}
         </text>
-        <text x={xOf(100)} y={BASE + 16} textAnchor="middle" fontSize={10} fill="#94a3b8">
+        <text x={xOf(100)} y={BASE + 16} textAnchor="middle" fontSize={10} fill={isLight ? '#6e6e73' : '#94a3b8'}>
           {t.top1}
         </text>
       </svg>
 
-      <p className="text-center text-xs text-slate-300 mt-2 min-h-[1.25rem]">
+      <p className="text-center text-xs theme-body mt-2 min-h-[1.25rem]">
         {hoverPct !== null
           ? t.hoverText(Math.max(1, 100 - hoverPct), hoverPct)
           : t.exploreHint}

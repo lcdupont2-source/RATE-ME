@@ -5,12 +5,14 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useLanguage, translations } from '@/lib/i18n';
+import { useTheme } from '@/lib/theme';
 import type { User } from '@supabase/supabase-js';
 
 export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const { locale, setLocale } = useLanguage();
+  const { theme, setTheme } = useTheme();
   const t = translations[locale].nav;
   const [user, setUser] = useState<User | null>(null);
 
@@ -37,12 +39,12 @@ export default function Navbar() {
   return (
     <>
       {/* En-tête compact (mobile & desktop) */}
-      <nav className="sticky top-0 z-30 h-12 sm:h-14 flex items-center justify-between px-4 sm:px-6 bg-black/80 backdrop-blur-md border-b border-[#4743bf]/25">
+      <nav className="sticky top-0 z-30 h-12 sm:h-14 flex items-center justify-between px-4 sm:px-6 theme-nav backdrop-blur-md">
         <Link
           href={user ? '/vote' : '/'}
-          className="text-lg sm:text-xl font-bold text-white tracking-tight flex items-center gap-1.5"
+          className="text-lg sm:text-xl font-bold theme-heading tracking-tight flex items-center gap-1.5"
         >
-          <span className="inline-block w-2 h-2 rounded-full bg-[#4743bf] shadow-[0_0_10px_#4743bf]" />
+          <span className="inline-block w-2 h-2 rounded-full theme-dot" />
           <span>RateMe</span>
         </Link>
 
@@ -55,7 +57,7 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={`text-sm font-medium transition ${
-                  active ? 'text-white' : 'text-slate-400 hover:text-white'
+                  active ? 'theme-heading' : 'theme-muted hover:opacity-100 opacity-80'
                 }`}
               >
                 {item.label}
@@ -65,20 +67,80 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Switch sobre Nuit / Jour (placé juste à côté de FR / EN) */}
+          <div
+            role="group"
+            aria-label={locale === 'fr' ? 'Mode nuit ou jour' : 'Dark or light mode'}
+            className="inline-flex items-center rounded-lg theme-pill-group p-0.5"
+          >
+            <button
+              type="button"
+              onClick={() => setTheme('dark')}
+              aria-pressed={theme === 'dark'}
+              aria-label={locale === 'fr' ? 'Mode nuit' : 'Dark mode'}
+              title={locale === 'fr' ? 'Mode nuit' : 'Dark mode'}
+              className={`w-7 h-6 flex items-center justify-center rounded-md transition cursor-pointer ${
+                theme === 'dark' ? 'theme-pill-active shadow-xs' : 'theme-muted hover:opacity-100'
+              }`}
+            >
+              <svg
+                className="w-3.5 h-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme('light')}
+              aria-pressed={theme === 'light'}
+              aria-label={locale === 'fr' ? 'Mode jour' : 'Light mode'}
+              title={locale === 'fr' ? 'Mode jour' : 'Light mode'}
+              className={`w-7 h-6 flex items-center justify-center rounded-md transition cursor-pointer ${
+                theme === 'light' ? 'theme-pill-active shadow-xs' : 'theme-muted hover:opacity-100'
+              }`}
+            >
+              <svg
+                className="w-3.5 h-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+            </button>
+          </div>
+
           {/* Sélecteur de langue FR / EN uniquement sur la page d'accueil / inscription */}
           {pathname === '/' && (
             <div
               role="group"
               aria-label="Language switcher"
-              className="inline-flex items-center rounded-lg bg-black border border-[#4743bf]/30 p-0.5 text-[11px] font-semibold"
+              className="inline-flex items-center rounded-lg theme-pill-group p-0.5 text-[11px] font-semibold"
             >
               <button
                 type="button"
                 onClick={() => setLocale('fr')}
                 className={`px-2 py-1 rounded-md transition cursor-pointer ${
-                  locale === 'fr'
-                    ? 'bg-[#100c88] text-white shadow-xs'
-                    : 'text-slate-400 hover:text-white'
+                  locale === 'fr' ? 'theme-pill-active shadow-xs' : 'theme-muted hover:opacity-100'
                 }`}
               >
                 FR
@@ -87,9 +149,7 @@ export default function Navbar() {
                 type="button"
                 onClick={() => setLocale('en')}
                 className={`px-2 py-1 rounded-md transition cursor-pointer ${
-                  locale === 'en'
-                    ? 'bg-[#100c88] text-white shadow-xs'
-                    : 'text-slate-400 hover:text-white'
+                  locale === 'en' ? 'theme-pill-active shadow-xs' : 'theme-muted hover:opacity-100'
                 }`}
               >
                 EN
@@ -101,7 +161,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={handleLogout}
-              className="px-3 py-1.5 sm:px-3.5 sm:py-1.5 bg-black hover:bg-[#100c88]/30 text-slate-200 border border-[#4743bf]/35 rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer"
+              className="px-3 py-1.5 sm:px-3.5 sm:py-1.5 theme-btn-secondary rounded-lg text-xs sm:text-sm font-medium transition cursor-pointer"
             >
               {t.signOut}
             </button>
@@ -119,7 +179,7 @@ export default function Navbar() {
       </nav>
 
       {/* Barre d'onglets fixe en bas sur smartphone */}
-      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-black/90 backdrop-blur-md border-t border-[#4743bf]/25 pb-[env(safe-area-inset-bottom)]">
+      <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 theme-bottom-nav backdrop-blur-md pb-[env(safe-area-inset-bottom)]">
         <div className="grid grid-cols-3 h-15">
           {navItems.map((item) => {
             const active = pathname === item.href;
@@ -128,7 +188,7 @@ export default function Navbar() {
                 key={item.href}
                 href={item.href}
                 className={`flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition ${
-                  active ? 'text-[#837ffb]' : 'text-slate-400 active:text-white'
+                  active ? 'theme-accent-text font-semibold' : 'theme-muted'
                 }`}
               >
                 <span className="text-base leading-none">{item.icon}</span>

@@ -185,7 +185,7 @@ function GoogleLanding() {
 
   if (checking) {
     return (
-      <main className="flex-1 flex items-center justify-center text-slate-400 text-sm">
+      <main className="flex-1 flex items-center justify-center theme-muted text-sm">
         {t.loading}
       </main>
     );
@@ -205,24 +205,24 @@ function GoogleLanding() {
       {/* Halo lumineux discret en arrière-plan */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[34rem] h-[22rem] rounded-full bg-[#4743bf]/22 blur-3xl"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[34rem] h-[22rem] rounded-full theme-hero-glow blur-3xl"
       />
 
       <div className="relative max-w-lg mx-auto px-5 py-10 sm:py-16 flex flex-col items-center">
         {/* Titre principal */}
-        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-center text-white leading-[1.12] mb-4">
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-center theme-heading leading-[1.12] mb-4">
           {t.headlineTop}
           <span className="block text-transparent bg-clip-text grad-accent-text">
             {t.headlineAccent}
           </span>
         </h1>
 
-        <p className="text-center text-slate-300 text-sm sm:text-base leading-relaxed max-w-md mb-8">
+        <p className="text-center theme-body text-sm sm:text-base leading-relaxed max-w-md mb-8">
           {t.subtitle}
         </p>
 
         {/* Carte de connexion rassurante */}
-        <div className="w-full surface-card rounded-2xl p-6 shadow-2xl shadow-black/80">
+        <div className="w-full surface-card rounded-2xl p-6 shadow-2xl">
           {GOOGLE_CLIENT_ID ? (
             <div className="w-full flex flex-col items-center">
               <div
@@ -230,7 +230,7 @@ function GoogleLanding() {
                 className="w-full min-h-[44px] flex items-center justify-center"
               />
               {submitting && (
-                <p className="mt-2.5 text-xs text-[#b6b4ff]">{t.googleLoading}</p>
+                <p className="mt-2.5 text-xs theme-accent-soft">{t.googleLoading}</p>
               )}
             </div>
           ) : (
@@ -238,7 +238,7 @@ function GoogleLanding() {
               type="button"
               onClick={handleFallbackGoogleSignIn}
               disabled={submitting}
-              className="w-full flex items-center justify-center gap-3 bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-950 font-semibold py-3.5 px-5 rounded-xl transition disabled:opacity-60 cursor-pointer shadow-lg"
+              className="w-full flex items-center justify-center gap-3 bg-white hover:bg-neutral-100 border border-black/10 active:scale-[0.99] text-slate-950 font-semibold py-3.5 px-5 rounded-xl transition disabled:opacity-60 cursor-pointer shadow-sm"
             >
               <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -265,21 +265,21 @@ function GoogleLanding() {
           )}
 
           {(errorMessage || hasAuthParamError) && (
-            <p className="mt-3 text-xs sm:text-sm text-center font-medium text-red-400">
+            <p className="mt-3 text-xs sm:text-sm text-center font-medium text-red-500">
               {errorMessage ?? t.authError}
             </p>
           )}
 
           {/* Micro-rassurances sur une seule ligne */}
-          <div className="mt-4 flex flex-nowrap items-center justify-center gap-x-3 sm:gap-x-4 text-[11px] sm:text-xs text-slate-400 whitespace-nowrap">
+          <div className="mt-4 flex flex-nowrap items-center justify-center gap-x-3 sm:gap-x-4 text-[11px] sm:text-xs theme-muted whitespace-nowrap">
             <span className="inline-flex items-center gap-1">
-              <span className="text-[#837ffb]">✓</span> {t.reassuranceFree}
+              <span className="theme-accent-text font-semibold">✓</span> {t.reassuranceFree}
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="text-[#837ffb]">✓</span> {t.reassuranceAnon}
+              <span className="theme-accent-text font-semibold">✓</span> {t.reassuranceAnon}
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="text-[#837ffb]">✓</span> {t.reassuranceDelete}
+              <span className="theme-accent-text font-semibold">✓</span> {t.reassuranceDelete}
             </span>
           </div>
         </div>
@@ -287,10 +287,10 @@ function GoogleLanding() {
         {/* Aperçu visuel minimaliste du concept avec portraits abstraits */}
         <div className="w-full mt-8 surface-card rounded-2xl p-4">
           <div className="grid grid-cols-2 gap-2.5 relative">
-            <div className="h-28 rounded-xl bg-gradient-to-br from-[#100c88]/45 via-black to-black border border-[#4743bf]/30 flex flex-col items-center justify-center gap-2">
-              <div className="w-12 h-12 rounded-full bg-[#4743bf]/15 border border-[#837ffb]/35 flex items-center justify-center">
+            <div className="h-28 rounded-xl theme-preview-a flex flex-col items-center justify-center gap-2">
+              <div className="w-12 h-12 rounded-full theme-preview-avatar flex items-center justify-center">
                 <svg
-                  className="w-7 h-7 text-[#b6b4ff]"
+                  className="w-7 h-7"
                   viewBox="0 0 32 32"
                   fill="none"
                   aria-hidden="true"
@@ -304,12 +304,12 @@ function GoogleLanding() {
                   />
                 </svg>
               </div>
-              <span className="text-xs font-medium text-slate-200">{t.previewA}</span>
+              <span className="text-xs font-medium theme-body">{t.previewA}</span>
             </div>
-            <div className="h-28 rounded-xl bg-gradient-to-br from-black via-black to-[#4743bf]/35 border border-[#4743bf]/30 flex flex-col items-center justify-center gap-2">
-              <div className="w-12 h-12 rounded-full bg-[#4743bf]/15 border border-[#837ffb]/35 flex items-center justify-center">
+            <div className="h-28 rounded-xl theme-preview-b flex flex-col items-center justify-center gap-2">
+              <div className="w-12 h-12 rounded-full theme-preview-avatar flex items-center justify-center">
                 <svg
-                  className="w-7 h-7 text-[#b6b4ff]"
+                  className="w-7 h-7"
                   viewBox="0 0 32 32"
                   fill="none"
                   aria-hidden="true"
@@ -323,9 +323,9 @@ function GoogleLanding() {
                   />
                 </svg>
               </div>
-              <span className="text-xs font-medium text-slate-200">{t.previewB}</span>
+              <span className="text-xs font-medium theme-body">{t.previewB}</span>
             </div>
-            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-black border border-[#4743bf] flex items-center justify-center text-[10px] font-bold text-[#b6b4ff] shadow-[0_0_16px_rgba(71,67,191,0.5)]">
+            <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full border theme-vs-badge flex items-center justify-center text-[10px] font-bold">
               VS
             </div>
           </div>
@@ -338,12 +338,12 @@ function GoogleLanding() {
               key={step.num}
               className="flex items-start gap-3.5 surface-card rounded-xl p-4"
             >
-              <span className="shrink-0 text-xs font-mono font-semibold text-white bg-[#100c88] border border-[#4743bf]/50 px-2 py-1 rounded-lg">
+              <span className="shrink-0 text-xs font-mono font-semibold theme-step-num px-2 py-1 rounded-lg">
                 {step.num}
               </span>
               <div className="space-y-0.5">
-                <h2 className="text-sm font-semibold text-white">{step.title}</h2>
-                <p className="text-xs text-slate-400 leading-relaxed">{step.desc}</p>
+                <h2 className="text-sm font-semibold theme-heading">{step.title}</h2>
+                <p className="text-xs theme-muted leading-relaxed">{step.desc}</p>
               </div>
             </div>
           ))}
@@ -351,10 +351,10 @@ function GoogleLanding() {
 
         {/* Pied de page rassurant + lien Règles */}
         <div className="mt-8 text-center space-y-2.5">
-          <p className="text-xs text-slate-500 max-w-sm leading-relaxed">{t.privacyLine}</p>
+          <p className="text-xs theme-subtle max-w-sm leading-relaxed">{t.privacyLine}</p>
           <Link
             href="/rules"
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#837ffb] hover:text-[#b6b4ff] transition"
+            className="inline-flex items-center gap-1 text-xs font-medium theme-accent-text hover:opacity-75 transition"
           >
             <span>{t.learnMore}</span>
             <span aria-hidden="true">→</span>
@@ -369,7 +369,7 @@ export default function Home() {
   return (
     <Suspense
       fallback={
-        <main className="flex-1 flex items-center justify-center text-slate-400 text-sm">
+        <main className="flex-1 flex items-center justify-center theme-muted text-sm">
           ...
         </main>
       }

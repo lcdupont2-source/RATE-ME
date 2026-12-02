@@ -72,9 +72,7 @@ function OptionGroup({
           type="button"
           onClick={() => onChange(option.value)}
           className={`flex-1 py-2 text-sm rounded-lg border transition cursor-pointer ${
-            value === option.value
-              ? 'bg-[#100c88] text-white border-[#837ffb]/70 shadow-[0_0_16px_-4px_rgba(71,67,191,0.6)]'
-              : 'bg-black text-slate-300 border-[#4743bf]/30 hover:bg-[#100c88]/25'
+            value === option.value ? 'theme-option-active' : 'theme-option-idle'
           }`}
         >
           {option.label}
@@ -507,7 +505,7 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64 text-slate-400 text-sm">
+      <div className="flex justify-center items-center h-64 theme-muted text-sm">
         {t.loading}
       </div>
     );
@@ -516,7 +514,7 @@ export default function ProfilePage() {
   if (!profile) {
     return (
       <div className="max-w-md mx-auto text-center py-16 px-4 space-y-4">
-        <p className="text-slate-300">{t.loggedOut}</p>
+        <p className="theme-body">{t.loggedOut}</p>
         <Link
           href="/"
           className="inline-block px-5 py-2.5 btn-accent text-sm font-semibold rounded-xl transition"
@@ -531,18 +529,18 @@ export default function ProfilePage() {
   const infoComplete = !!(profile.pseudo && profile.age && profile.gender);
 
   return (
-    <div className="max-w-md mx-auto py-6 sm:py-10 px-4 text-slate-100 w-full">
-      <h1 className="text-xl sm:text-2xl font-bold mb-5 text-center text-white">{t.title}</h1>
+    <div className="max-w-md mx-auto py-6 sm:py-10 px-4 w-full">
+      <h1 className="text-xl sm:text-2xl font-bold mb-5 text-center theme-heading">{t.title}</h1>
 
       <div className="relative w-44 h-44 sm:w-48 sm:h-48 mx-auto mb-4">
         {profile.photo_url ? (
           <img
             src={profile.photo_url}
             alt={t.title}
-            className="w-full h-full object-cover rounded-full shadow-[0_0_28px_-4px_rgba(71,67,191,0.55)] ring-2 ring-[#4743bf]/70"
+            className="w-full h-full object-cover rounded-full theme-avatar-ring"
           />
         ) : (
-          <div className="w-full h-full rounded-full bg-black border border-[#4743bf]/35 flex items-center justify-center text-slate-400 text-sm">
+          <div className="w-full h-full rounded-full theme-tile flex items-center justify-center theme-muted text-sm">
             {t.noPhoto}
           </div>
         )}
@@ -550,9 +548,7 @@ export default function ProfilePage() {
         {profile.photo_url && (
           <span
             className={`absolute bottom-1 right-1 text-xs font-semibold px-2.5 py-1 rounded-full border shadow ${
-              profile.is_verified
-                ? 'bg-emerald-950/90 border-emerald-600 text-emerald-300'
-                : 'bg-amber-950/90 border-amber-600 text-amber-300'
+              profile.is_verified ? 'theme-verified-pill' : 'theme-unverified-pill'
             }`}
           >
             {profile.is_verified ? t.verifiedBadge : t.unverifiedBadge}
@@ -561,7 +557,7 @@ export default function ProfilePage() {
       </div>
 
       {profile.photo_url && !profile.is_verified && (
-        <div className="mb-4 bg-amber-950/40 border border-amber-800/70 rounded-xl p-3 text-xs text-amber-200 text-center">
+        <div className="mb-4 theme-unverified-pill border rounded-xl p-3 text-xs text-center">
           {t.unverifiedNotice}
         </div>
       )}
@@ -588,7 +584,7 @@ export default function ProfilePage() {
               disabled={uploadingPhoto || deletingPhoto}
               title={t.deletePhotoAria}
               aria-label={t.deletePhotoAria}
-              className="p-2.5 bg-black border border-[#4743bf]/35 text-slate-400 hover:text-red-400 hover:border-red-500/50 hover:bg-red-950/40 rounded-xl disabled:opacity-50 transition cursor-pointer"
+              className="p-2.5 theme-btn-secondary hover:text-red-500 hover:border-red-500/50 rounded-xl disabled:opacity-50 transition cursor-pointer"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -616,7 +612,7 @@ export default function ProfilePage() {
           disabled={uploadingPhoto || deletingPhoto}
           className="hidden"
         />
-        <p className="text-xs text-slate-400 mt-2">
+        <p className="text-xs theme-muted mt-2">
           {profile.photo_url ? t.replaceHint : t.addHint}
         </p>
       </div>
@@ -624,51 +620,51 @@ export default function ProfilePage() {
       {showInfoForm ? (
         <>
           <div className="mb-4">
-            <label className="block text-sm font-medium text-slate-200 mb-2">{t.pseudoLabel}</label>
+            <label className="block text-sm font-medium theme-body mb-2">{t.pseudoLabel}</label>
             <input
               type="text"
               value={pseudoInput}
               onChange={(e) => setPseudoInput(e.target.value)}
               placeholder={t.pseudoPlaceholder}
               maxLength={30}
-              className="w-full bg-black border border-[#4743bf]/35 text-white placeholder-slate-500 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#837ffb]"
+              className="w-full theme-input rounded-xl px-3.5 py-2.5"
             />
           </div>
 
           <div className="mb-4">
-            <label className="block text-sm font-medium text-slate-200 mb-2">{t.ageLabel}</label>
+            <label className="block text-sm font-medium theme-body mb-2">{t.ageLabel}</label>
             <input
               type="number"
               value={ageInput}
               onChange={(e) => setAgeInput(e.target.value)}
               placeholder={t.agePlaceholder}
-              className="w-full bg-black border border-[#4743bf]/35 text-white placeholder-slate-500 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#837ffb]"
+              className="w-full theme-input rounded-xl px-3.5 py-2.5"
             />
           </div>
 
           <div className="mb-4 surface-card rounded-2xl p-4 space-y-4">
             <div>
-              <p className="text-sm font-medium text-slate-200 mb-2">{t.iAm}</p>
+              <p className="text-sm font-medium theme-body mb-2">{t.iAm}</p>
               <OptionGroup options={genderOptions} value={genderInput} onChange={setGenderInput} />
             </div>
 
             <div>
-              <p className="text-sm font-medium text-slate-200 mb-2">{t.duelCategory}</p>
+              <p className="text-sm font-medium theme-body mb-2">{t.duelCategory}</p>
               <OptionGroup
                 options={preferenceOptions}
                 value={preferenceInput}
                 onChange={setPreferenceInput}
               />
-              <p className="text-xs text-slate-400 mt-2">{t.prefHelp[preferenceInput]}</p>
+              <p className="text-xs theme-muted mt-2">{t.prefHelp[preferenceInput]}</p>
             </div>
           </div>
 
           <div className="mb-6 flex items-center justify-between surface-card rounded-2xl p-4">
             <div>
-              <p className="text-sm font-medium text-slate-200">
+              <p className="text-sm font-medium theme-body">
                 {isPublicInput ? t.publicProfile : t.anonProfile}
               </p>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs theme-muted mt-1">
                 {isPublicInput ? t.publicDesc : t.anonDesc}
               </p>
             </div>
@@ -679,11 +675,11 @@ export default function ProfilePage() {
               aria-label={t.toggleAria}
               onClick={() => setIsPublicInput(!isPublicInput)}
               className={`ml-4 shrink-0 w-12 h-7 rounded-full transition relative cursor-pointer ${
-                isPublicInput ? 'bg-[#100c88] ring-1 ring-[#837ffb]/60' : 'bg-white/15'
+                isPublicInput ? 'theme-switch-on' : 'theme-switch-off'
               }`}
             >
               <span
-                className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full transition-transform ${
+                className={`absolute top-1 left-1 w-5 h-5 bg-white rounded-full shadow-xs transition-transform ${
                   isPublicInput ? 'translate-x-5' : ''
                 }`}
               />
@@ -704,7 +700,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={closeInfoForm}
-                className="w-full text-sm text-slate-400 hover:text-slate-200 transition cursor-pointer"
+                className="w-full text-sm theme-muted hover:opacity-100 transition cursor-pointer"
               >
                 {t.cancel}
               </button>
@@ -713,10 +709,10 @@ export default function ProfilePage() {
         </>
       ) : (
         <div className="mb-6 text-center">
-          <p className="text-xl font-semibold text-white">
+          <p className="text-xl font-semibold theme-heading">
             {profile.pseudo}, {profile.age} {tv.yearsOld}
           </p>
-          <p className="text-sm text-slate-300 mt-1">
+          <p className="text-sm theme-body mt-1">
             {profile.gender === 'homme' ? t.man : t.woman} &middot; {t.duelsLabel} :{' '}
             {t.prefShort[profile.preference]} &middot;{' '}
             {profile.is_public ? t.publicShort : t.anonShort}
@@ -724,14 +720,14 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={() => setShowInfoForm(true)}
-            className="mt-2 text-sm text-[#837ffb] hover:text-[#b6b4ff] underline cursor-pointer"
+            className="mt-2 text-sm theme-accent-text hover:opacity-75 underline cursor-pointer"
           >
             {t.editInfo}
           </button>
         </div>
       )}
 
-      {message && <p className="text-sm text-center text-[#b6b4ff] mb-6">{message}</p>}
+      {message && <p className="text-sm text-center theme-accent-text mb-6">{message}</p>}
 
       <ScoreStats
         hasPhoto={!!profile.photo_id}
@@ -758,25 +754,25 @@ export default function ProfilePage() {
 
       <div className="surface-card rounded-2xl p-5 mt-4 space-y-4">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-slate-200">{t.voterReliabilityTitle}</span>
+          <span className="text-sm font-medium theme-body">{t.voterReliabilityTitle}</span>
           <button
             type="button"
             onClick={() => setShowReliabilityHelp(!showReliabilityHelp)}
             aria-label={t.reliabilityAria}
-            className="w-5 h-5 rounded-full bg-black border border-[#4743bf]/40 text-slate-200 text-xs font-bold hover:bg-[#100c88] hover:text-white transition cursor-pointer"
+            className="w-5 h-5 rounded-full theme-btn-secondary text-xs font-bold transition cursor-pointer"
           >
             ?
           </button>
         </div>
 
         {showReliabilityHelp && (
-          <div className="text-xs text-slate-300 bg-black border border-[#4743bf]/30 rounded-xl p-3 leading-relaxed space-y-2">
+          <div className="text-xs theme-body theme-tile rounded-xl p-3 leading-relaxed space-y-2">
             <p>
-              <span className="font-semibold text-white">{t.reliabilityHelp1Title}</span>{' '}
+              <span className="font-semibold theme-heading">{t.reliabilityHelp1Title}</span>{' '}
               {t.reliabilityHelp1Body}
             </p>
             <p>
-              <span className="font-semibold text-white">{t.reliabilityHelp2Title}</span>{' '}
+              <span className="font-semibold theme-heading">{t.reliabilityHelp2Title}</span>{' '}
               {t.reliabilityHelp2Body(profile.quota_required)}
             </p>
           </div>
@@ -784,10 +780,10 @@ export default function ProfilePage() {
 
         <div>
           <div className="flex justify-between items-baseline mb-2">
-            <span className="text-sm text-slate-400">{t.reliabilityLabel}</span>
-            <span className="text-2xl font-bold text-[#837ffb]">{reliability100} / 100</span>
+            <span className="text-sm theme-muted">{t.reliabilityLabel}</span>
+            <span className="text-2xl font-bold theme-accent-text">{reliability100} / 100</span>
           </div>
-          <div className="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+          <div className="w-full h-3 theme-track rounded-full overflow-hidden">
             <div
               className="h-full bar-accent transition-all"
               style={{ width: `${reliability100}%` }}
@@ -795,23 +791,23 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        <div className="flex justify-between items-baseline pt-1 border-t border-[#4743bf]/25">
-          <span className="text-sm text-slate-400">{t.duelsVoted}</span>
-          <span className="text-xl font-semibold text-slate-100">{profile.votes_cast_count}</span>
+        <div className="flex justify-between items-baseline pt-1 border-t theme-divider">
+          <span className="text-sm theme-muted">{t.duelsVoted}</span>
+          <span className="text-xl font-semibold theme-heading">{profile.votes_cast_count}</span>
         </div>
       </div>
 
       {/* Contrôle RGPD : suppression complète du compte et des données */}
       <div className="surface-card rounded-2xl p-4 mt-6 flex items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold text-slate-200">{t.gdprTitle}</p>
-          <p className="text-[11px] text-slate-400 mt-0.5">{t.gdprDesc}</p>
+          <p className="text-xs font-semibold theme-heading">{t.gdprTitle}</p>
+          <p className="text-[11px] theme-muted mt-0.5">{t.gdprDesc}</p>
         </div>
         <button
           type="button"
           onClick={() => setShowDeleteAccountConfirm(true)}
           disabled={deletingAccount}
-          className="shrink-0 px-3 py-1.5 text-xs font-medium text-red-400 border border-red-900/80 bg-red-950/30 hover:bg-red-950/70 rounded-lg transition cursor-pointer"
+          className="shrink-0 px-3 py-1.5 text-xs font-medium text-red-500 border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 rounded-lg transition cursor-pointer"
         >
           {t.deleteDataBtn}
         </button>
@@ -820,25 +816,25 @@ export default function ProfilePage() {
       {showPhotoWarning && (
         <div
           onClick={() => setShowPhotoWarning(false)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="surface-solid text-slate-100 rounded-2xl p-6 w-full max-w-sm shadow-2xl"
+            className="surface-solid rounded-2xl p-6 w-full max-w-sm shadow-2xl"
           >
-            <h2 className="text-lg font-bold mb-3 text-white">
+            <h2 className="text-lg font-bold mb-3 theme-heading">
               {profile.photo_id ? t.photoModalReplaceTitle : t.photoModalAddTitle}
             </h2>
 
             {profile.photo_id && (
-              <p className="text-sm text-slate-300 mb-4 leading-relaxed">
+              <p className="text-sm theme-body mb-4 leading-relaxed">
                 {t.photoModalReplaceDesc}
               </p>
             )}
 
-            <div className="bg-black border border-[#4743bf]/30 rounded-xl p-3 mb-6">
-              <p className="text-sm font-semibold text-slate-200 mb-1">{t.photoRulesTitle}</p>
-              <ul className="text-sm text-slate-300 space-y-1 list-disc list-inside">
+            <div className="theme-tile rounded-xl p-3 mb-6">
+              <p className="text-sm font-semibold theme-heading mb-1">{t.photoRulesTitle}</p>
+              <ul className="text-sm theme-body space-y-1 list-disc list-inside">
                 <li>{t.photoRule1}</li>
                 <li>{t.photoRule2}</li>
                 <li>{t.photoRule3}</li>
@@ -848,7 +844,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setShowPhotoWarning(false)}
-                className="flex-1 py-2.5 border border-[#4743bf]/35 rounded-xl text-slate-300 hover:bg-[#100c88]/25 transition cursor-pointer"
+                className="flex-1 py-2.5 theme-btn-secondary rounded-xl transition cursor-pointer"
               >
                 {t.cancel}
               </button>
@@ -870,20 +866,20 @@ export default function ProfilePage() {
       {showDeleteConfirm && (
         <div
           onClick={() => !deletingPhoto && setShowDeleteConfirm(false)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="surface-solid text-slate-100 rounded-2xl p-6 w-full max-w-sm shadow-2xl"
+            className="surface-solid rounded-2xl p-6 w-full max-w-sm shadow-2xl"
           >
-            <h2 className="text-lg font-bold mb-2 text-white">{t.deletePhotoTitle}</h2>
-            <p className="text-sm text-slate-300 mb-6 leading-relaxed">{t.deletePhotoDesc}</p>
+            <h2 className="text-lg font-bold mb-2 theme-heading">{t.deletePhotoTitle}</h2>
+            <p className="text-sm theme-body mb-6 leading-relaxed">{t.deletePhotoDesc}</p>
             <div className="flex gap-3">
               <button
                 type="button"
                 onClick={() => setShowDeleteConfirm(false)}
                 disabled={deletingPhoto}
-                className="flex-1 py-2.5 border border-[#4743bf]/35 rounded-xl text-slate-300 hover:bg-[#100c88]/25 disabled:opacity-50 transition cursor-pointer"
+                className="flex-1 py-2.5 theme-btn-secondary rounded-xl disabled:opacity-50 transition cursor-pointer"
               >
                 {t.cancel}
               </button>
@@ -903,20 +899,20 @@ export default function ProfilePage() {
       {showDeleteAccountConfirm && (
         <div
           onClick={() => !deletingAccount && setShowDeleteAccountConfirm(false)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="surface-solid text-slate-100 rounded-2xl p-6 w-full max-w-sm shadow-2xl"
+            className="surface-solid rounded-2xl p-6 w-full max-w-sm shadow-2xl"
           >
-            <h2 className="text-lg font-bold mb-2 text-white">{t.deleteAccountTitle}</h2>
-            <p className="text-sm text-slate-300 mb-6 leading-relaxed">{t.deleteAccountDesc}</p>
+            <h2 className="text-lg font-bold mb-2 theme-heading">{t.deleteAccountTitle}</h2>
+            <p className="text-sm theme-body mb-6 leading-relaxed">{t.deleteAccountDesc}</p>
             <div className="flex gap-3">
               <button
                 type="button"
                 onClick={() => setShowDeleteAccountConfirm(false)}
                 disabled={deletingAccount}
-                className="flex-1 py-2.5 border border-[#4743bf]/35 rounded-xl text-slate-300 hover:bg-[#100c88]/25 disabled:opacity-50 transition cursor-pointer"
+                className="flex-1 py-2.5 theme-btn-secondary rounded-xl disabled:opacity-50 transition cursor-pointer"
               >
                 {t.cancel}
               </button>

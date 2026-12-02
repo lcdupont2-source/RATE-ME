@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { generateShareCardBlob } from '@/lib/shareCard';
 import { useLanguage, translations } from '@/lib/i18n';
+import { useTheme } from '@/lib/theme';
 
 type Props = {
   photoId: string;
@@ -31,6 +32,7 @@ export default function ShareCardModal({
   onClose,
 }: Props) {
   const { locale } = useLanguage();
+  const { theme } = useTheme();
   const t = translations[locale].share;
 
   const [includePhoto, setIncludePhoto] = useState(Boolean(photoUrl));
@@ -68,6 +70,7 @@ export default function ShareCardModal({
           verifyUrl,
           siteHost,
           locale,
+          theme,
         });
         if (cancelled) return;
         objectUrl = URL.createObjectURL(blob);
@@ -100,6 +103,7 @@ export default function ShareCardModal({
     verifyUrl,
     siteHost,
     locale,
+    theme,
   ]);
 
   const handleDownload = () => {
@@ -150,25 +154,25 @@ export default function ShareCardModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="surface-solid text-slate-100 rounded-2xl p-5 w-full max-w-md shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
+        className="surface-solid rounded-2xl p-5 w-full max-w-md shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-white">{t.modalTitle}</h2>
-            <p className="text-xs text-slate-400 mt-0.5">{t.modalSubtitle}</p>
+            <h2 className="text-base sm:text-lg font-bold theme-heading">{t.modalTitle}</h2>
+            <p className="text-xs theme-muted mt-0.5">{t.modalSubtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="text-slate-400 hover:text-white text-xl leading-none px-2 py-1 cursor-pointer"
+            className="theme-muted hover:opacity-100 text-xl leading-none px-2 py-1 cursor-pointer"
           >
             &times;
           </button>
         </div>
 
         {/* Aperçu en direct de la carte PnL */}
-        <div className="relative w-full aspect-[4/5] rounded-xl overflow-hidden bg-black border border-[#4743bf]/30 flex items-center justify-center">
+        <div className="relative w-full aspect-[4/5] rounded-xl overflow-hidden theme-tile flex items-center justify-center">
           {previewUrl ? (
             <img
               src={previewUrl}
@@ -178,7 +182,7 @@ export default function ShareCardModal({
               }`}
             />
           ) : (
-            <span className="text-xs text-slate-400">{t.generating}</span>
+            <span className="text-xs theme-muted">{t.generating}</span>
           )}
         </div>
 
@@ -189,9 +193,7 @@ export default function ShareCardModal({
               type="button"
               onClick={() => setIncludePhoto((v) => !v)}
               className={`py-2 px-3 rounded-xl border text-xs font-medium transition cursor-pointer ${
-                includePhoto
-                  ? 'bg-[#100c88]/40 border-[#837ffb] text-white'
-                  : 'bg-black border-[#4743bf]/25 text-slate-400 hover:text-slate-200'
+                includePhoto ? 'theme-option-active' : 'theme-option-idle'
               }`}
             >
               {includePhoto ? `✓ ${t.withPhoto}` : t.withoutPhoto}
@@ -203,9 +205,7 @@ export default function ShareCardModal({
               type="button"
               onClick={() => setIncludePseudo((v) => !v)}
               className={`py-2 px-3 rounded-xl border text-xs font-medium transition cursor-pointer ${
-                includePseudo
-                  ? 'bg-[#100c88]/40 border-[#837ffb] text-white'
-                  : 'bg-black border-[#4743bf]/25 text-slate-400 hover:text-slate-200'
+                includePseudo ? 'theme-option-active' : 'theme-option-idle'
               }`}
             >
               {includePseudo ? `✓ ${t.withPseudo}` : t.anonymousCard}
@@ -227,7 +227,7 @@ export default function ShareCardModal({
             type="button"
             onClick={handleDownload}
             disabled={generating || !previewUrl}
-            className="flex-1 py-3 bg-black hover:bg-[#100c88]/25 border border-[#4743bf]/35 text-white text-sm font-semibold rounded-xl transition disabled:opacity-50 cursor-pointer"
+            className="flex-1 py-3 theme-btn-secondary text-sm font-semibold rounded-xl transition disabled:opacity-50 cursor-pointer"
           >
             {t.downloadBtn}
           </button>
@@ -236,13 +236,13 @@ export default function ShareCardModal({
         <button
           type="button"
           onClick={handleCopyVerifyLink}
-          className="w-full py-2 text-xs text-slate-400 hover:text-[#b6b4ff] transition cursor-pointer"
+          className="w-full py-2 text-xs theme-muted hover:opacity-100 transition cursor-pointer"
         >
           🔗 {t.copyVerifyLink}
         </button>
 
         {statusNote && (
-          <p className="text-center text-xs text-emerald-300">{statusNote}</p>
+          <p className="text-center text-xs text-emerald-500 font-medium">{statusNote}</p>
         )}
       </div>
     </div>

@@ -59,7 +59,7 @@ export default function VerifyScorePage() {
 
   if (loading) {
     return (
-      <main className="flex-1 flex items-center justify-center text-slate-400 text-sm">
+      <main className="flex-1 flex items-center justify-center theme-muted text-sm">
         {t.loading}
       </main>
     );
@@ -71,8 +71,8 @@ export default function VerifyScorePage() {
         <div className="w-14 h-14 mx-auto rounded-2xl surface-card flex items-center justify-center text-2xl">
           🔎
         </div>
-        <h1 className="text-xl font-bold text-white">{t.notFoundTitle}</h1>
-        <p className="text-sm text-slate-400 leading-relaxed">{t.notFoundDesc}</p>
+        <h1 className="text-xl font-bold theme-heading">{t.notFoundTitle}</h1>
+        <p className="text-sm theme-muted leading-relaxed">{t.notFoundDesc}</p>
         <Link
           href="/"
           className="inline-block px-5 py-2.5 btn-accent text-sm font-semibold rounded-xl transition"
@@ -92,15 +92,15 @@ export default function VerifyScorePage() {
 
   return (
     <main className="max-w-md mx-auto py-8 sm:py-12 px-4 w-full">
-      <div className="surface-card rounded-2xl p-6 shadow-2xl shadow-black/80 space-y-6 relative overflow-hidden">
+      <div className="surface-card rounded-2xl p-6 shadow-2xl space-y-6 relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full bg-[#4743bf]/20 blur-3xl"
+          className="pointer-events-none absolute -top-20 -right-20 w-56 h-56 rounded-full theme-hero-glow blur-3xl"
         />
 
         {/* Badge d'authentification live */}
         <div className="flex items-center justify-center">
-          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 bg-emerald-950/70 border border-emerald-700/60 px-3 py-1.5 rounded-full">
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold theme-verified-pill border px-3 py-1.5 rounded-full">
             ✓ {t.authenticBadge}
           </span>
         </div>
@@ -111,15 +111,15 @@ export default function VerifyScorePage() {
             <img
               src={record.image_url}
               alt={record.pseudo ?? 'Portrait'}
-              className="w-24 h-24 rounded-full object-cover object-[center_20%] mx-auto ring-2 ring-[#4743bf]/80 shadow-[0_0_24px_-4px_rgba(71,67,191,0.55)]"
+              className="w-24 h-24 rounded-full object-cover object-[center_20%] mx-auto theme-avatar-ring"
             />
           ) : (
-            <div className="w-20 h-20 rounded-full bg-black border border-[#4743bf]/35 flex items-center justify-center mx-auto text-2xl">
+            <div className="w-20 h-20 rounded-full theme-tile flex items-center justify-center mx-auto text-2xl">
               🛡️
             </div>
           )}
 
-          <p className="text-base font-semibold text-white">
+          <p className="text-base font-semibold theme-heading">
             {record.is_public && record.pseudo
               ? `${record.pseudo}${record.age ? `, ${record.age} ${tv.yearsOld}` : ''}`
               : t.anonymousProtected}
@@ -128,16 +128,16 @@ export default function VerifyScorePage() {
 
         {/* Rang vérifié */}
         <div className="text-center space-y-1">
-          <p className="text-[11px] uppercase tracking-wider text-slate-400">{t.liveRankLabel}</p>
+          <p className="text-[11px] uppercase tracking-wider theme-muted">{t.liveRankLabel}</p>
           {topPct !== null && betterThanPct !== null ? (
             <>
               <p className="text-5xl font-extrabold text-transparent bg-clip-text grad-accent-text">
                 Top {topPct} %
               </p>
-              <p className="text-sm font-medium text-[#b6b4ff]">{t.betterThan(betterThanPct)}</p>
+              <p className="text-sm font-medium theme-accent-soft">{t.betterThan(betterThanPct)}</p>
             </>
           ) : (
-            <p className="text-3xl font-extrabold text-[#b6b4ff]">
+            <p className="text-3xl font-extrabold theme-accent-text">
               {normalizedScore.toFixed(1)} / 100
             </p>
           )}
@@ -145,27 +145,27 @@ export default function VerifyScorePage() {
 
         {/* Statistiques vérifiées */}
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="bg-black/80 border border-[#4743bf]/25 rounded-xl p-2.5">
-            <p className="text-[11px] text-slate-400">{t.duels}</p>
-            <p className="text-lg font-bold text-white">{record.duels_count}</p>
+          <div className="theme-tile rounded-xl p-2.5">
+            <p className="text-[11px] theme-muted">{t.duels}</p>
+            <p className="text-lg font-bold theme-heading">{record.duels_count}</p>
           </div>
-          <div className="bg-black/80 border border-[#4743bf]/25 rounded-xl p-2.5">
-            <p className="text-[11px] text-slate-400">{t.avgScore}</p>
-            <p className="text-lg font-bold text-[#837ffb]">{normalizedScore.toFixed(1)}</p>
+          <div className="theme-tile rounded-xl p-2.5">
+            <p className="text-[11px] theme-muted">{t.avgScore}</p>
+            <p className="text-lg font-bold theme-accent-text">{normalizedScore.toFixed(1)}</p>
           </div>
-          <div className="bg-black/80 border border-[#4743bf]/25 rounded-xl p-2.5">
-            <p className="text-[11px] text-slate-400">{t.winRate}</p>
-            <p className="text-lg font-bold text-emerald-300">{winRate} %</p>
+          <div className="theme-tile rounded-xl p-2.5">
+            <p className="text-[11px] theme-muted">{t.winRate}</p>
+            <p className="text-lg font-bold text-emerald-500">{winRate} %</p>
           </div>
         </div>
 
-        <p className="text-[11px] text-center text-slate-500">
+        <p className="text-[11px] text-center theme-subtle">
           {t.stability} {stabilityPct} % · #{record.photo_id.slice(0, 6).toUpperCase()}
         </p>
 
         {/* CTA viral */}
-        <div className="pt-2 border-t border-[#4743bf]/25 text-center space-y-2">
-          <p className="text-xs text-slate-400">{t.ctaPrompt}</p>
+        <div className="pt-2 border-t theme-divider text-center space-y-2">
+          <p className="text-xs theme-muted">{t.ctaPrompt}</p>
           <Link
             href="/"
             className="block w-full py-3 btn-accent text-sm font-semibold rounded-xl transition"

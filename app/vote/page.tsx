@@ -405,14 +405,14 @@ export default function VotePage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-64 text-slate-400 text-sm">{t.loading}</div>
+      <div className="flex justify-center items-center h-64 theme-muted text-sm">{t.loading}</div>
     );
   }
 
   if (loggedOut) {
     return (
       <div className="max-w-md mx-auto text-center py-16 px-4 space-y-4">
-        <p className="text-base text-slate-300">{t.loggedOut}</p>
+        <p className="text-base theme-body">{t.loggedOut}</p>
         <Link
           href="/"
           className="inline-block px-5 py-2.5 btn-accent text-sm font-semibold rounded-xl transition"
@@ -426,11 +426,11 @@ export default function VotePage() {
   if (needsPhoto) {
     return (
       <div className="max-w-md mx-auto text-center py-16 px-5 space-y-4">
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-[#100c88]/30 border border-[#4743bf]/50 flex items-center justify-center text-2xl">
+        <div className="w-14 h-14 mx-auto rounded-2xl surface-card flex items-center justify-center text-2xl">
           📸
         </div>
-        <p className="text-lg font-semibold text-white">{t.needsPhotoTitle}</p>
-        <p className="text-sm text-slate-400 leading-relaxed">
+        <p className="text-lg font-semibold theme-heading">{t.needsPhotoTitle}</p>
+        <p className="text-sm theme-muted leading-relaxed">
           {hasUnverifiedPhoto ? t.needsPhotoVerifyDesc : t.needsPhotoDesc}
         </p>
         <Link
@@ -446,8 +446,8 @@ export default function VotePage() {
   if (needsProfile) {
     return (
       <div className="max-w-md mx-auto text-center py-16 px-4 space-y-4">
-        <p className="text-lg font-semibold text-white">{t.needsProfileTitle}</p>
-        <p className="text-sm text-slate-400">{t.needsProfileDesc}</p>
+        <p className="text-lg font-semibold theme-heading">{t.needsProfileTitle}</p>
+        <p className="text-sm theme-muted">{t.needsProfileDesc}</p>
         <Link
           href="/profile"
           className="inline-block px-5 py-2.5 btn-accent text-sm font-semibold rounded-xl transition"
@@ -463,7 +463,7 @@ export default function VotePage() {
       <div className="max-w-md mx-auto text-center py-16 px-4 space-y-4">
         {message ? (
           <>
-            <p className="text-sm text-red-400">{message}</p>
+            <p className="text-sm text-red-500">{message}</p>
             <button
               type="button"
               onClick={loadNextPair}
@@ -474,13 +474,13 @@ export default function VotePage() {
           </>
         ) : (
           <>
-            <p className="text-lg font-semibold text-white">{t.emptyTitle}</p>
-            <p className="text-sm text-slate-400">{t.emptyDesc}</p>
+            <p className="text-lg font-semibold theme-heading">{t.emptyTitle}</p>
+            <p className="text-sm theme-muted">{t.emptyDesc}</p>
             <div className="flex justify-center gap-3 pt-2">
               <button
                 type="button"
                 onClick={loadNextPair}
-                className="px-4 py-2.5 bg-black border border-[#4743bf]/35 hover:bg-[#100c88]/25 text-slate-200 text-sm font-medium rounded-xl transition cursor-pointer"
+                className="px-4 py-2.5 theme-btn-secondary text-sm font-medium rounded-xl transition cursor-pointer"
               >
                 {t.refresh}
               </button>
@@ -522,7 +522,7 @@ export default function VotePage() {
         : pickOutcome === 'neutral'
         ? {
             label: t.consensusNeutral,
-            classes: 'bg-[#100c88]/90 border-[#837ffb]/80 text-white',
+            classes: 'bg-black/85 border-white/40 text-white',
           }
         : null;
 
@@ -541,8 +541,8 @@ export default function VotePage() {
           isPicked
             ? pickedStyle
             : isOtherPicked
-            ? 'border-[#4743bf]/20 opacity-40 scale-[0.985]'
-            : 'border-[#4743bf]/30 hover:border-[#837ffb]/80'
+            ? 'theme-duel-border opacity-40 scale-[0.985]'
+            : 'theme-duel-border'
         }`}
       >
         <img
@@ -620,20 +620,20 @@ export default function VotePage() {
       <div className="shrink-0 mb-2 sm:mb-5 surface-card rounded-xl px-3 py-2 sm:p-3.5 flex items-center justify-between gap-3">
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center justify-between text-[11px] sm:text-xs gap-2">
-            <span className="font-medium text-slate-200 truncate">
+            <span className="font-medium theme-body truncate">
               {unlocked
                 ? t.statsUnlocked(votesCastCount)
                 : t.statsProgress(votesCastCount, REQUIRED_DUELS_QUOTA)}
             </span>
-            <span className="shrink-0 text-slate-400">
+            <span className="shrink-0 theme-muted">
               {t.reliability}{' '}
               <strong
                 className={`inline-block transition-all duration-300 ${
                   pickOutcome === 'match'
-                    ? 'text-emerald-400 scale-110'
+                    ? 'text-emerald-500 scale-110'
                     : pickOutcome === 'minority'
-                    ? 'text-amber-400 scale-105'
-                    : 'text-[#837ffb]'
+                    ? 'text-amber-500 scale-105'
+                    : 'theme-accent-text'
                 }`}
               >
                 {reliabilityTo100(reliability)}%
@@ -641,7 +641,7 @@ export default function VotePage() {
             </span>
           </div>
           {!unlocked && (
-            <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+            <div className="w-full h-1.5 theme-track rounded-full overflow-hidden">
               <div
                 className="h-full bar-accent transition-all"
                 style={{ width: `${quotaPct}%` }}
@@ -660,10 +660,10 @@ export default function VotePage() {
         )}
       </div>
 
-      <p className="hidden sm:block text-center text-xs text-slate-400 mb-3">
+      <p className="hidden sm:block text-center text-xs theme-muted mb-3">
         {t.desktopHint}{' '}
-        <kbd className="px-1.5 py-0.5 bg-black border border-[#4743bf]/35 rounded text-slate-200">←</kbd>{' '}
-        <kbd className="px-1.5 py-0.5 bg-black border border-[#4743bf]/35 rounded text-slate-200">→</kbd>
+        <kbd className="px-1.5 py-0.5 theme-tile rounded theme-heading">←</kbd>{' '}
+        <kbd className="px-1.5 py-0.5 theme-tile rounded theme-heading">→</kbd>
       </p>
 
       <div
@@ -676,12 +676,12 @@ export default function VotePage() {
         {renderCard(pair.b, 'b')}
 
         <div
-          className={`flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-black border-2 text-white text-xs font-extrabold shadow-[0_0_20px_rgba(71,67,191,0.55)] pointer-events-none transition-all duration-200 ${
+          className={`flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-11 sm:h-11 rounded-full border-2 text-xs font-extrabold pointer-events-none transition-all duration-200 theme-vs-badge ${
             pickOutcome === 'match'
-              ? 'border-emerald-400 scale-90 opacity-60'
+              ? '!border-emerald-400 scale-90 opacity-60'
               : pickOutcome === 'minority'
-              ? 'border-amber-400 scale-90 opacity-60'
-              : 'border-[#4743bf] scale-100 opacity-100'
+              ? '!border-amber-400 scale-90 opacity-60'
+              : 'scale-100 opacity-100'
           }`}
         >
           VS
@@ -693,14 +693,14 @@ export default function VotePage() {
           className={`fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full text-xs font-medium shadow-xl border backdrop-blur ${
             toast.tone === 'warn'
               ? 'bg-amber-950/90 border-amber-700 text-amber-200'
-              : 'bg-[#100c88]/90 border-[#837ffb]/60 text-white'
+              : 'theme-pill-active border-white/20'
           }`}
         >
           {toast.text}
         </div>
       )}
 
-      {message && <p className="shrink-0 mt-2 text-center text-xs text-red-400">{message}</p>}
+      {message && <p className="shrink-0 mt-2 text-center text-xs text-red-500">{message}</p>}
 
       {zoomUrl && (
         <div
@@ -725,14 +725,14 @@ export default function VotePage() {
       {reportTarget && (
         <div
           onClick={() => setReportTarget(null)}
-          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="surface-solid text-slate-100 rounded-2xl p-6 w-full max-w-sm shadow-2xl"
+            className="surface-solid rounded-2xl p-6 w-full max-w-sm shadow-2xl"
           >
-            <h2 className="text-lg font-bold mb-1 text-white">{t.reportTitle}</h2>
-            <p className="text-sm text-slate-400 mb-4">{t.reportSubtitle}</p>
+            <h2 className="text-lg font-bold mb-1 theme-heading">{t.reportTitle}</h2>
+            <p className="text-sm theme-muted mb-4">{t.reportSubtitle}</p>
 
             <div className="space-y-2 mb-6">
               {t.reportReasons.map((reason) => (
@@ -740,8 +740,8 @@ export default function VotePage() {
                   key={reason.value}
                   className={`flex items-center gap-3 border rounded-xl px-3 py-2.5 cursor-pointer transition ${
                     reportReason === reason.value
-                      ? 'border-[#837ffb] bg-[#100c88]/35'
-                      : 'border-[#4743bf]/30 hover:bg-[#100c88]/20'
+                      ? 'theme-option-active'
+                      : 'theme-option-idle'
                   }`}
                 >
                   <input
@@ -750,9 +750,9 @@ export default function VotePage() {
                     value={reason.value}
                     checked={reportReason === reason.value}
                     onChange={() => setReportReason(reason.value)}
-                    className="accent-[#4743bf]"
+                    className="accent-current"
                   />
-                  <span className="text-sm text-slate-200">{reason.label}</span>
+                  <span className="text-sm">{reason.label}</span>
                 </label>
               ))}
             </div>
@@ -761,7 +761,7 @@ export default function VotePage() {
               <button
                 type="button"
                 onClick={() => setReportTarget(null)}
-                className="flex-1 py-2.5 border border-[#4743bf]/35 rounded-xl text-slate-300 hover:bg-[#100c88]/25 transition cursor-pointer"
+                className="flex-1 py-2.5 theme-btn-secondary rounded-xl transition cursor-pointer"
               >
                 {t.cancel}
               </button>

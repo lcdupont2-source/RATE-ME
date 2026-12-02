@@ -150,33 +150,33 @@ export default function SelfieVerificationModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="surface-solid text-slate-100 rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
+        className="surface-solid rounded-2xl p-6 w-full max-w-lg shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-lg font-bold text-white">{t.title}</h2>
-            <p className="text-xs text-slate-400 mt-0.5">{t.subtitle}</p>
+            <h2 className="text-lg font-bold theme-heading">{t.title}</h2>
+            <p className="text-xs theme-muted mt-0.5">{t.subtitle}</p>
           </div>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Close"
-            className="text-slate-400 hover:text-white text-xl leading-none px-2 py-1 cursor-pointer"
+            className="theme-muted hover:opacity-100 text-xl leading-none px-2 py-1 cursor-pointer"
           >
             &times;
           </button>
         </div>
 
         {isReplacing && (
-          <div className="bg-amber-950/50 border border-amber-800/70 text-amber-200 text-xs rounded-lg p-3">
+          <div className="theme-unverified-pill border text-xs rounded-lg p-3">
             {t.replacingWarn}
           </div>
         )}
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-slate-400 text-center">{t.photoToPublish}</p>
-            <div className="aspect-square rounded-xl overflow-hidden bg-black border border-[#4743bf]/30">
+            <p className="text-xs font-medium theme-muted text-center">{t.photoToPublish}</p>
+            <div className="aspect-square rounded-xl overflow-hidden theme-tile">
               <img
                 src={candidatePreviewUrl}
                 alt={t.photoToPublish}
@@ -186,8 +186,8 @@ export default function SelfieVerificationModal({
           </div>
 
           <div className="space-y-1.5">
-            <p className="text-xs font-medium text-slate-400 text-center">{t.liveCamera}</p>
-            <div className="aspect-square rounded-xl overflow-hidden bg-black border border-[#4743bf]/30 relative flex items-center justify-center">
+            <p className="text-xs font-medium theme-muted text-center">{t.liveCamera}</p>
+            <div className="aspect-square rounded-xl overflow-hidden theme-tile relative flex items-center justify-center">
               <video
                 ref={videoRef}
                 playsInline
@@ -195,12 +195,12 @@ export default function SelfieVerificationModal({
                 className="w-full h-full object-cover scale-x-[-1]"
               />
               {stage === 'loading_models' && (
-                <div className="absolute inset-0 bg-black/80 flex items-center justify-center p-3 text-center">
-                  <span className="text-xs text-slate-300">{t.initOverlay}</span>
+                <div className="absolute inset-0 bg-black/75 flex items-center justify-center p-3 text-center">
+                  <span className="text-xs text-slate-200">{t.initOverlay}</span>
                 </div>
               )}
               {stage === 'camera_error' && (
-                <div className="absolute inset-0 bg-black/90 flex items-center justify-center p-3 text-center">
+                <div className="absolute inset-0 bg-black/85 flex items-center justify-center p-3 text-center">
                   <span className="text-xs text-red-400">{t.cameraUnavailable}</span>
                 </div>
               )}
@@ -211,17 +211,17 @@ export default function SelfieVerificationModal({
         <div
           className={`text-xs rounded-lg p-3 border ${
             stage === 'failed' || stage === 'camera_error'
-              ? 'bg-red-950/40 border-red-800/70 text-red-300'
-              : 'bg-black border-[#4743bf]/30 text-slate-300'
+              ? 'bg-red-500/10 border-red-500/40 text-red-500'
+              : 'theme-tile theme-body'
           }`}
         >
           <p>{feedback}</p>
           {lastDistance !== null && stage === 'failed' && (
-            <p className="mt-1 text-slate-400">{t.tip}</p>
+            <p className="mt-1 theme-muted">{t.tip}</p>
           )}
         </div>
 
-        <div className="bg-emerald-950/30 border border-emerald-900/60 rounded-lg p-3 text-xs text-emerald-300/90">
+        <div className="theme-verified-pill border rounded-lg p-3 text-xs">
           🔒 <strong>{t.gdprTitle}</strong> {t.gdprBody}
         </div>
 
@@ -229,7 +229,7 @@ export default function SelfieVerificationModal({
           <button
             type="button"
             onClick={handleClose}
-            className="flex-1 py-2.5 border border-[#4743bf]/35 rounded-xl text-sm text-slate-300 hover:bg-[#100c88]/25 transition cursor-pointer"
+            className="flex-1 py-2.5 theme-btn-secondary rounded-xl text-sm transition cursor-pointer"
           >
             {t.cancel}
           </button>

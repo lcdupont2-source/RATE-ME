@@ -44,21 +44,21 @@ export default function ScoreStats({
     return (
       <div className="surface-card rounded-2xl p-5 space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-white">{t.lockedTitle}</span>
-          <span className="text-xs font-semibold text-[#837ffb]">
+          <span className="text-sm font-semibold theme-heading">{t.lockedTitle}</span>
+          <span className="text-xs font-semibold theme-accent-text">
             {votesCastCount} / {quotaRequired} {t.duelsUnit}
           </span>
         </div>
 
-        <div className="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+        <div className="w-full h-3 theme-track rounded-full overflow-hidden">
           <div
             className="h-full bar-accent transition-all"
             style={{ width: `${quotaPct}%` }}
           />
         </div>
 
-        <p className="text-xs text-slate-300 leading-relaxed">
-          <strong className="text-white">{t.giveBeforeReceive}</strong>{' '}
+        <p className="text-xs theme-body leading-relaxed">
+          <strong className="theme-heading">{t.giveBeforeReceive}</strong>{' '}
           {t.lockedDesc(remainingQuota)}
         </p>
 
@@ -75,10 +75,10 @@ export default function ScoreStats({
   if (!hasPhoto || !isVerified) {
     return (
       <div className="surface-card rounded-2xl p-5 text-center space-y-2">
-        <p className="text-sm font-medium text-slate-200">
+        <p className="text-sm font-medium theme-body">
           {!hasPhoto ? t.noPhotoPrompt : t.unverifiedPrompt}
         </p>
-        <p className="text-xs text-slate-400">{t.quotaDoneDesc(votesCastCount)}</p>
+        <p className="text-xs theme-muted">{t.quotaDoneDesc(votesCastCount)}</p>
       </div>
     );
   }
@@ -89,20 +89,20 @@ export default function ScoreStats({
     return (
       <div className="surface-card rounded-2xl p-5 space-y-3">
         <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold text-white">{t.stabilizingTitle}</span>
-          <span className="text-xs font-semibold text-[#837ffb]">
+          <span className="text-sm font-semibold theme-heading">{t.stabilizingTitle}</span>
+          <span className="text-xs font-semibold theme-accent-text">
             {t.duelsReceived(duelsCount, MIN_DUELS_FOR_STABILIZATION)}
           </span>
         </div>
 
-        <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+        <div className="w-full h-2.5 theme-track rounded-full overflow-hidden">
           <div
             className="h-full bar-accent transition-all"
             style={{ width: `${stabPct}%` }}
           />
         </div>
 
-        <p className="text-xs text-slate-400 leading-relaxed">
+        <p className="text-xs theme-muted leading-relaxed">
           {t.stabilizingDesc(MIN_DUELS_FOR_STABILIZATION)}
         </p>
       </div>
@@ -119,10 +119,10 @@ export default function ScoreStats({
     <div className="surface-card rounded-2xl p-5 space-y-5 relative overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full bg-[#4743bf]/20 blur-3xl"
+        className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full theme-hero-glow blur-3xl"
       />
       <div className="text-center space-y-1.5 relative">
-        <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+        <p className="text-xs font-medium uppercase tracking-wider theme-muted">
           {t.relativeRankLabel}
         </p>
 
@@ -131,15 +131,15 @@ export default function ScoreStats({
             <p className="text-4xl font-extrabold text-transparent bg-clip-text grad-accent-text">
               Top {topPct} %
             </p>
-            <p className="text-sm font-medium text-[#b6b4ff]">{t.betterThan(betterThanPct)}</p>
+            <p className="text-sm font-medium theme-accent-soft">{t.betterThan(betterThanPct)}</p>
           </>
         ) : (
-          <p className="text-lg font-bold text-slate-200">{t.waitingComparisons}</p>
+          <p className="text-lg font-bold theme-body">{t.waitingComparisons}</p>
         )}
       </div>
 
       {betterThanPct !== null && (
-        <div className="w-full h-3 bg-white/10 rounded-full overflow-hidden">
+        <div className="w-full h-3 theme-track rounded-full overflow-hidden">
           <div
             className="h-full bar-accent transition-all"
             style={{ width: `${betterThanPct}%` }}
@@ -147,25 +147,25 @@ export default function ScoreStats({
         </div>
       )}
 
-      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#4743bf]/25 text-center">
-        <div className="bg-black/80 border border-[#4743bf]/25 rounded-xl p-2.5">
-          <p className="text-[11px] text-slate-400">{t.duels}</p>
-          <p className="text-lg font-bold text-white">{duelsCount}</p>
+      <div className="grid grid-cols-3 gap-2 pt-2 border-t theme-divider text-center">
+        <div className="theme-tile rounded-xl p-2.5">
+          <p className="text-[11px] theme-muted">{t.duels}</p>
+          <p className="text-lg font-bold theme-heading">{duelsCount}</p>
         </div>
-        <div className="bg-black/80 border border-[#4743bf]/25 rounded-xl p-2.5">
-          <p className="text-[11px] text-slate-400">{t.wins}</p>
-          <p className="text-lg font-bold text-white">
+        <div className="theme-tile rounded-xl p-2.5">
+          <p className="text-[11px] theme-muted">{t.wins}</p>
+          <p className="text-lg font-bold theme-heading">
             {winRate !== null ? `${winRate} %` : '-'}
           </p>
         </div>
-        <div className="bg-black/80 border border-[#4743bf]/25 rounded-xl p-2.5">
-          <p className="text-[11px] text-slate-400">{t.stability}</p>
-          <p className="text-lg font-bold text-[#837ffb]">{stabilityPct} %</p>
+        <div className="theme-tile rounded-xl p-2.5">
+          <p className="text-[11px] theme-muted">{t.stability}</p>
+          <p className="text-lg font-bold theme-accent-text">{stabilityPct} %</p>
         </div>
       </div>
 
       {segmentCount > 1 && (
-        <p className="text-[11px] text-slate-400 text-center">{t.comparedTo(segmentCount)}</p>
+        <p className="text-[11px] theme-muted text-center">{t.comparedTo(segmentCount)}</p>
       )}
 
       {onShareClick && betterThanPct !== null && (
