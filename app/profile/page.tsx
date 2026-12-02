@@ -559,13 +559,35 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {profile.photo_url && (
-          <span
-            className={`absolute bottom-1 right-1 text-xs font-semibold px-2.5 py-1 rounded-full border shadow ${
-              profile.is_verified ? 'theme-verified-pill' : 'theme-unverified-pill'
-            }`}
+        {profile.photo_url && profile.photo_id && profile.is_verified && (
+          <button
+            type="button"
+            onClick={() => setShowDuelPreview(true)}
+            disabled={uploadingPhoto || deletingPhoto}
+            title={locale === 'fr' ? 'Aperçu & recadrage duel' : 'Duel preview & framing'}
+            aria-label={locale === 'fr' ? 'Aperçu & recadrage duel' : 'Duel preview & framing'}
+            className="absolute bottom-1 right-1 w-9 h-9 rounded-full theme-btn-secondary shadow-lg flex items-center justify-center disabled:opacity-50 transition cursor-pointer"
           >
-            {profile.is_verified ? t.verifiedBadge : t.unverifiedBadge}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="w-4 h-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 2v14a2 2 0 0 0 2 2h14" />
+              <path d="M18 22V8a2 2 0 0 0-2-2H2" />
+            </svg>
+          </button>
+        )}
+
+        {profile.photo_url && !profile.is_verified && (
+          <span className="absolute bottom-1 right-1 text-xs font-semibold px-2.5 py-1 rounded-full border shadow theme-unverified-pill">
+            {t.unverifiedBadge}
           </span>
         )}
       </div>
@@ -590,32 +612,6 @@ export default function ProfilePage() {
               ? t.changePhoto
               : t.addPhoto}
           </button>
-
-          {profile.photo_id && profile.photo_url && (
-            <button
-              type="button"
-              onClick={() => setShowDuelPreview(true)}
-              disabled={uploadingPhoto || deletingPhoto}
-              title={locale === 'fr' ? 'Aperçu & recadrage duel' : 'Duel preview & framing'}
-              aria-label={locale === 'fr' ? 'Aperçu & recadrage duel' : 'Duel preview & framing'}
-              className="p-2.5 theme-btn-secondary rounded-xl disabled:opacity-50 transition cursor-pointer"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-4 h-4"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M6 2v14a2 2 0 0 0 2 2h14" />
-                <path d="M18 22V8a2 2 0 0 0-2-2H2" />
-              </svg>
-            </button>
-          )}
 
           {profile.photo_id && (
             <button
