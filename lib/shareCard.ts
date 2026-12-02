@@ -112,7 +112,7 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
 
   // 2. En-tête : Logo RateMe + Badge Vérifié
   ctx.beginPath();
-  ctx.arc(118, 132, 11, 0, Math.PI * 2);
+  ctx.arc(118, 126, 11, 0, Math.PI * 2);
   ctx.fillStyle = '#6366f1';
   ctx.fill();
 
@@ -120,14 +120,14 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText('RateMe', 146, 133);
+  ctx.fillText('RateMe', 146, 127);
 
   // Pill vérifié
   const badgeText = isFr ? '✓  SCORE VÉRIFIÉ' : '✓  VERIFIED SCORE';
   ctx.font = '700 22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   const badgeW = ctx.measureText(badgeText).width + 52;
   const badgeX = W - 96 - badgeW;
-  drawRoundedRect(ctx, badgeX, 106, badgeW, 52, 26);
+  drawRoundedRect(ctx, badgeX, 100, badgeW, 52, 26);
   ctx.fillStyle = 'rgba(6, 78, 59, 0.55)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(52, 211, 153, 0.55)';
@@ -135,45 +135,50 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
   ctx.stroke();
   ctx.fillStyle = '#6ee7b7';
   ctx.textAlign = 'center';
-  ctx.fillText(badgeText, badgeX + badgeW / 2, 133);
+  ctx.fillText(badgeText, badgeX + badgeW / 2, 127);
 
-  // 3. Avatar optionnel + Pseudo
+  // 3. Portrait rectangle arrondi (plus grand & mis en valeur)
   let photoDrawn = false;
   if (input.includePhoto && input.photoUrl) {
     try {
       const img = await loadCorsImage(input.photoUrl);
-      const cx = W / 2;
-      const cy = 320;
-      const r = 112;
+      const photoW = 300;
+      const photoH = 340;
+      const photoX = (W - photoW) / 2;
+      const photoY = 188;
+      const radius = 34;
 
-      // Anneau dégradé autour de l'avatar
-      const ringGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      // Bordure dégradée lumineuse autour du portrait
+      const ringGrad = ctx.createLinearGradient(photoX, photoY, photoX + photoW, photoY + photoH);
       ringGrad.addColorStop(0, '#818cf8');
       ringGrad.addColorStop(1, '#34d399');
-      ctx.beginPath();
-      ctx.arc(cx, cy, r + 7, 0, Math.PI * 2);
-      ctx.fillStyle = ringGrad;
-      ctx.fill();
 
       ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.shadowColor = 'rgba(99, 102, 241, 0.35)';
+      ctx.shadowBlur = 32;
+      drawRoundedRect(ctx, photoX - 5, photoY - 5, photoW + 10, photoH + 10, radius + 4);
+      ctx.fillStyle = ringGrad;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      drawRoundedRect(ctx, photoX, photoY, photoW, photoH, radius);
       ctx.clip();
 
-      // Recadrage portrait (centré à 20% du haut)
+      // Recadrage portrait cover (centré à 20% du haut pour garder le visage bien cadré)
       const imgRatio = img.naturalWidth / img.naturalHeight;
-      const targetSize = r * 2;
-      let drawW = targetSize;
-      let drawH = targetSize;
-      let offsetX = cx - r;
-      let offsetY = cy - r;
+      const boxRatio = photoW / photoH;
+      let drawW = photoW;
+      let drawH = photoH;
+      let offsetX = photoX;
+      let offsetY = photoY;
 
-      if (imgRatio > 1) {
-        drawW = targetSize * imgRatio;
-        offsetX = cx - drawW / 2;
+      if (imgRatio > boxRatio) {
+        drawW = photoH * imgRatio;
+        offsetX = photoX - (drawW - photoW) / 2;
       } else {
-        drawH = targetSize / imgRatio;
-        offsetY = cy - r - (drawH - targetSize) * 0.2;
+        drawH = photoW / imgRatio;
+        offsetY = photoY - (drawH - photoH) * 0.2;
       }
 
       ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
@@ -191,59 +196,65 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
       ? 'Profil anonyme'
       : 'Anonymous profile';
 
-  const heroBaseY = photoDrawn ? 535 : 430;
+  const heroBaseY = photoDrawn ? 634 : 420;
 
   if (photoDrawn) {
     ctx.font = '600 34px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillStyle = '#e2e8f0';
     ctx.textAlign = 'center';
-    ctx.fillText(displayName, W / 2, 474);
+    ctx.fillText(displayName, W / 2, 574);
   } else {
-    // Pill discret pour l'identité quand sans photo
-    ctx.font = '600 26px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    const nameW = ctx.measureText(displayName).width + 60;
-    drawRoundedRect(ctx, (W - nameW) / 2, 300, nameW, 56, 28);
-    ctx.fillStyle = 'rgba(30, 41, 59, 0.7)';
+    ctx.font = '600 28px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    const nameW = ctx.measureText(displayName).width + 64;
+    drawRoundedRect(ctx, (W - nameW) / 2, 286, nameW, 58, 29);
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
     ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.fillStyle = '#cbd5e1';
     ctx.textAlign = 'center';
-    ctx.fillText(displayName, W / 2, 329);
+    ctx.fillText(displayName, W / 2, 316);
   }
 
-  // 4. Bloc Hero PnL : TOP X % + Mieux que Y % des utilisateurs
-  ctx.font = '600 24px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  // 4. Bloc Hero PnL : SCORE D'ATTRACTIVITÉ + TOP X % + Mieux que Y %
+  ctx.font = '700 24px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillStyle = '#94a3b8';
   ctx.textAlign = 'center';
-  ctx.fillText(isFr ? 'CLASSEMENT RELATIF' : 'RELATIVE RANKING', W / 2, heroBaseY);
+  ctx.fillText(
+    isFr ? "SCORE D'ATTRACTIVITÉ" : 'ATTRACTIVENESS SCORE',
+    W / 2,
+    heroBaseY
+  );
 
-  const heroGrad = ctx.createLinearGradient(260, heroBaseY + 40, 820, heroBaseY + 170);
+  const heroFontSize = photoDrawn ? 126 : 144;
+  const heroCenterY = heroBaseY + (photoDrawn ? 98 : 114);
+  const heroGrad = ctx.createLinearGradient(260, heroCenterY - 60, 820, heroCenterY + 60);
   heroGrad.addColorStop(0, '#a5b4fc');
   heroGrad.addColorStop(0.5, '#ffffff');
   heroGrad.addColorStop(1, '#6ee7b7');
 
-  ctx.font = '800 138px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.font = `800 ${heroFontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
   ctx.fillStyle = heroGrad;
-  ctx.fillText(`TOP ${topPct}%`, W / 2, heroBaseY + 115);
+  ctx.fillText(`TOP ${topPct}%`, W / 2, heroCenterY);
 
-  ctx.font = '600 36px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  const subtitleY = heroBaseY + (photoDrawn ? 182 : 210);
+  ctx.font = '600 35px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillStyle = '#6ee7b7';
   ctx.fillText(
     isFr
       ? `Mieux que ${betterThanPct} % des utilisateurs`
       : `Higher than ${betterThanPct}% of users`,
     W / 2,
-    heroBaseY + 205
+    subtitleY
   );
 
   // Barre de progression visuelle
   const barX = 136;
-  const barY = heroBaseY + 250;
+  const barY = subtitleY + 38;
   const barW = W - 272;
-  const barH = 18;
-  drawRoundedRect(ctx, barX, barY, barW, barH, 9);
+  const barH = 16;
+  drawRoundedRect(ctx, barX, barY, barW, barH, 8);
   ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
   ctx.fill();
 
@@ -251,16 +262,16 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
   const barGrad = ctx.createLinearGradient(barX, barY, barX + barW, barY);
   barGrad.addColorStop(0, '#4f46e5');
   barGrad.addColorStop(1, '#34d399');
-  drawRoundedRect(ctx, barX, barY, fillW, barH, 9);
+  drawRoundedRect(ctx, barX, barY, fillW, barH, 8);
   ctx.fillStyle = barGrad;
   ctx.fill();
 
-  // 5. Grille des 3 indicateurs PnL (Votes / Moyenne / Victoires)
-  const statsY = heroBaseY + 312;
+  // 5. Grille des 3 indicateurs PnL (Duels / Score moyen / Victoires)
+  const statsY = photoDrawn ? 896 : 756;
+  const tileH = photoDrawn ? 136 : 152;
   const cardGap = 24;
   const totalRowW = W - 192;
   const tileW = (totalRowW - cardGap * 2) / 3;
-  const tileH = 148;
   const startX = 96;
 
   const tiles = [
@@ -271,8 +282,7 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
     },
     {
       label: isFr ? 'SCORE MOYEN' : 'AVG SCORE',
-      value: `${normalizedScore.toFixed(1)}`,
-      sub: '/100',
+      value: `${normalizedScore.toFixed(1)}/100`,
       accent: '#a5b4fc',
     },
     {
@@ -291,23 +301,18 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    ctx.font = '600 20px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.font = '600 19px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillStyle = '#94a3b8';
     ctx.textAlign = 'center';
-    ctx.fillText(tile.label, tx + tileW / 2, statsY + 46);
+    ctx.fillText(tile.label, tx + tileW / 2, statsY + tileH * 0.32);
 
-    ctx.font = '800 48px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.font = '800 44px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
     ctx.fillStyle = tile.accent;
-    if (tile.sub) {
-      const mainText = tile.value;
-      ctx.fillText(`${mainText}${tile.sub}`, tx + tileW / 2, statsY + 102);
-    } else {
-      ctx.fillText(tile.value, tx + tileW / 2, statsY + 102);
-    }
+    ctx.fillText(tile.value, tx + tileW / 2, statsY + tileH * 0.7);
   });
 
   // 6. Pied de carte : Lien du site + Stabilité + QR Code d'authentification
-  const footerLineY = H - 290;
+  const footerLineY = H - 278;
   ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -315,37 +320,35 @@ export async function generateShareCardBlob(input: ShareCardInput): Promise<Blob
   ctx.lineTo(W - 96, footerLineY);
   ctx.stroke();
 
-  const qrBoxSize = 186;
+  const qrBoxSize = 178;
   const qrBoxX = W - 96 - qrBoxSize;
-  const qrBoxY = footerLineY + 34;
+  const qrBoxY = footerLineY + 28;
 
-  // Texte à gauche du QR Code
   ctx.textAlign = 'left';
   ctx.font = '700 32px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(input.siteHost, 96, footerLineY + 72);
+  ctx.fillText(input.siteHost, 96, footerLineY + 66);
 
-  ctx.font = '500 23px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  ctx.font = '500 22px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
   ctx.fillStyle = '#94a3b8';
   ctx.fillText(
     isFr
       ? 'Scannez le QR code pour authentifier ce score'
       : 'Scan QR code to authenticate this live score',
     96,
-    footerLineY + 118
+    footerLineY + 112
   );
 
   const dateStr = new Date().toLocaleDateString(isFr ? 'fr-FR' : 'en-US');
   const shortId = input.photoId.slice(0, 6).toUpperCase();
-  ctx.font = '500 21px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.font = '500 20px ui-monospace, SFMono-Regular, Menlo, monospace';
   ctx.fillStyle = '#64748b';
   ctx.fillText(
     `${isFr ? 'Stabilité' : 'Stability'} ${stabilityPct}%  ·  #${shortId}  ·  ${dateStr}`,
     96,
-    footerLineY + 170
+    footerLineY + 162
   );
 
-  // QR Code blanc net à droite
   drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 20);
   ctx.fillStyle = '#ffffff';
   ctx.fill();
