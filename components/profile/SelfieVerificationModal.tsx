@@ -108,9 +108,13 @@ export default function SelfieVerificationModal({
     setLastDistance(null);
     setFeedback(t.analyzing);
 
+    const rawW = video.videoWidth || 480;
+    const rawH = video.videoHeight || 480;
+    const scale = Math.min(1, 480 / Math.max(rawW, rawH));
+
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth || 640;
-    canvas.height = video.videoHeight || 480;
+    canvas.width = Math.max(1, Math.round(rawW * scale));
+    canvas.height = Math.max(1, Math.round(rawH * scale));
     const ctx = canvas.getContext('2d');
 
     if (!ctx) {

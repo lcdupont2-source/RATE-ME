@@ -176,8 +176,10 @@ export default function VotePage() {
     const next = queueRef.current[0];
     if (next && typeof window !== 'undefined') {
       const imgA = new window.Image();
+      imgA.decoding = 'async';
       imgA.src = next.a.image_url;
       const imgB = new window.Image();
+      imgB.decoding = 'async';
       imgB.src = next.b.image_url;
     }
   }, []);
@@ -585,6 +587,8 @@ export default function VotePage() {
           src={cardPhoto.image_url}
           alt={side === 'a' ? 'Portrait A' : 'Portrait B'}
           draggable={false}
+          decoding="async"
+          fetchPriority="high"
           referrerPolicy="no-referrer"
           className={`w-full h-full object-cover object-[center_20%] pointer-events-none select-none transition-all duration-200 ease-out ${
             privacyBlur

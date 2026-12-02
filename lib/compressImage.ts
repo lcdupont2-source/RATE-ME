@@ -62,25 +62,31 @@ export async function compressImage(
   const toBlob = (type: string, q: number) =>
     new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, q));
 
-  let mimeType = 'image/webp';
-  let extension = 'webp';
-  let blob = await toBlob(mimeType, quality);
+  try {
+    let mimeType = 'image/webp';
+    let extension = 'webp';
+    let blob = await toBlob(mimeType, quality);
 
-  if (!blob || blob.type !== 'image/webp') {
-    mimeType = 'image/jpeg';
-    extension = 'jpg';
-    blob = await toBlob(mimeType, quality);
-  }
-
-  // Si l'image depasse encore 120 Ko, on reduit legerement la qualite (imperceptible sur mobile)
-  if (blob && blob.size > targetMaxBytes) {
-    const lighter = await toBlob(mimeType, Math.max(0.62, quality - 0.12));
-    if (lighter && lighter.size < blob.size) {
-      blob = lighter;
+    if (!blob || blob.type !== 'image/webp') {
+      mimeType = 'image/jpeg';
+      extension = 'jpg';
+      blob = await toBlob(mimeType, quality);
     }
+
+    // Si l'image depasse encore 120 Ko, on reduit legerement la qualite (imperceptible sur mobile)
+    if (blob && blob.size > targetMaxBytes) {
+      const lighter = await toBlob(mimeType, Math.max(0.62, quality - 0.12));
+      if (lighter && lighter.size < blob.size) {
+        blob = lighter;
+      }
+    }
+
+    if (!blob) throw new Error('Compression impossible');
+
+    return { blob, extension };
+  } finally {
+    // Libère immédiatement le buffer RGBA du canvas sur les téléphones à faible RAM
+    canvas.width = 0;
+    canvas.height = 0;
   }
-
-  if (!blob) throw new Error('Compression impossible');
-
-  return { blob, extension };
 }

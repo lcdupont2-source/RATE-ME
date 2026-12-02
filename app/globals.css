@@ -107,6 +107,7 @@ body {
 /* Texture Aurore & Halos avec fondu croisé GPU (0 Ko · pur CSS, fixe sur mobile & desktop) */
 .aurora-backdrop {
   background-color: #000000;
+  contain: strict;
   transition: background-color 500ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -211,15 +212,25 @@ html[data-theme="light"] .theme-dot {
 
 /* Surfaces Nuit (#000000) & Jour (#FFFFFF) */
 .surface-card {
-  background-color: rgba(0, 0, 0, 0.78);
+  background-color: rgba(0, 0, 0, 0.80);
   border: 1px solid rgba(71, 67, 191, 0.30);
-  backdrop-filter: blur(14px);
+  backdrop-filter: blur(8px);
 }
 
 html[data-theme="light"] .surface-card {
-  background-color: rgba(255, 255, 255, 0.88);
+  background-color: rgba(255, 255, 255, 0.90);
   border: 1px solid rgba(0, 0, 0, 0.10);
   box-shadow: 0 6px 24px -10px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 640px) {
+  .surface-card {
+    background-color: rgba(0, 0, 0, 0.86);
+    backdrop-filter: blur(5px);
+  }
+  html[data-theme="light"] .surface-card {
+    background-color: rgba(255, 255, 255, 0.94);
+  }
 }
 
 .surface-solid {
