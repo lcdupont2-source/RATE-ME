@@ -84,19 +84,19 @@ export const translations = {
       previewB: 'Portrait B',
       steps: [
         {
-          num: '01',
+          num: '1',
           title: 'Le choix spontané',
-          desc: 'Deux portraits, un seul geste selon votre première impression. Simple, fluide et bienveillant.',
+          desc: 'Deux portraits, un seul geste selon votre première impression. Simple, fluide et sécurisé.',
         },
         {
-          num: '02',
+          num: '2',
           title: 'Profils vérifiés · 100 % privé',
           desc: 'Un selfie instantané vérifie votre photo directement dans votre navigateur — jamais envoyé ni stocké.',
         },
         {
-          num: '03',
+          num: '3',
           title: 'Votre position en clair',
-          desc: 'Découvrez un classement relatif lisible (ex. Top 18 %) plutôt qu’une note arbitraire.',
+          desc: 'Découvrez un classement relatif lisible (ex. Top 18 %) sur base d’un consensus pondéré.',
         },
       ],
       privacyLine: 'Vos photos vous appartiennent. Aucun partage tiers, effacement définitif à tout moment.',
@@ -418,19 +418,19 @@ export const translations = {
       previewB: 'Portrait B',
       steps: [
         {
-          num: '01',
+          num: '1',
           title: 'Spontaneous choice',
-          desc: 'Two portraits, one simple tap based on your first impression. Fast, effortless, and respectful.',
+          desc: 'Two portraits, one simple tap based on your first impression. Fast, effortless, and secure.',
         },
         {
-          num: '02',
+          num: '2',
           title: 'Verified profiles · 100% private',
           desc: 'A quick live selfie verifies your photo right in your browser — never uploaded or stored.',
         },
         {
-          num: '03',
+          num: '3',
           title: 'Your clear standing',
-          desc: 'Get an easy-to-read relative ranking (e.g. Top 18%) instead of an arbitrary rating.',
+          desc: 'Get an easy-to-read relative ranking (e.g. Top 18%) based on a weighted consensus.',
         },
       ],
       privacyLine: 'Your photos belong to you. Never sold, permanently deleted anytime.',
