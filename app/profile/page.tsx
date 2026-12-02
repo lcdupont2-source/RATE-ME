@@ -260,7 +260,7 @@ export default function ProfilePage() {
     if (!user) return;
 
     const ageValue = parseInt(ageInput, 10);
-    if (isNaN(ageValue) || ageValue < 16 || ageValue > 120) {
+    if (isNaN(ageValue) || ageValue < 18 || ageValue > 120) {
       setMessage(t.msgAgeInvalid);
       return;
     }
@@ -635,6 +635,8 @@ export default function ProfilePage() {
             <label className="block text-sm font-medium theme-body mb-2">{t.ageLabel}</label>
             <input
               type="number"
+              min={18}
+              max={120}
               value={ageInput}
               onChange={(e) => setAgeInput(e.target.value)}
               placeholder={t.agePlaceholder}

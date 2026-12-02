@@ -1,6 +1,7 @@
 ﻿// PAGE REGLES : principe, algorithme Elo / Glicko-2 et confidentialite RGPD (FR/EN)
 'use client';
 
+import Link from 'next/link';
 import { useLanguage, translations } from '@/lib/i18n';
 
 export default function RulesPage() {
@@ -53,6 +54,15 @@ export default function RulesPage() {
           ))}
         </ul>
       </section>
+
+      <footer className="pt-1 pb-4 text-center">
+        <Link
+          href="/terms"
+          className="text-xs theme-subtle hover:opacity-100 underline underline-offset-2 transition"
+        >
+          {t.termsLink}
+        </Link>
+      </footer>
     </div>
   );
 }

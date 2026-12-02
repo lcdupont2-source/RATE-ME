@@ -101,6 +101,7 @@ export const translations = {
       ],
       privacyLine: 'Vos photos vous appartiennent. Aucun partage tiers, effacement définitif à tout moment.',
       learnMore: 'Comment ça marche & confidentialité',
+      termsLink: 'Conditions d’utilisation & Confidentialité',
       loading: 'Chargement...',
     },
     vote: {
@@ -233,7 +234,7 @@ export const translations = {
       deleteAccountDesc:
         'Ton compte, ta photo, ton classement et ton historique de duels seront définitivement effacés de notre base de données. Cette action est irréversible.',
       deleteAllBtn: 'Tout effacer',
-      msgAgeInvalid: 'Tu dois avoir au moins 16 ans (âge entre 16 et 120).',
+      msgAgeInvalid: 'Tu dois avoir au moins 18 ans (âge entre 18 et 120).',
       msgPseudoRequired: 'Merci de choisir un pseudo.',
       msgGenderRequired: 'Merci d’indiquer si tu es un homme ou une femme.',
       msgSaveBlocked: 'Rien n’a été enregistré : profil introuvable ou modification bloquée.',
@@ -393,6 +394,7 @@ export const translations = {
           text: 'Vos photos ne sont jamais revendues, ni utilisées pour entraîner des intelligences artificielles externes ou diffusées hors de l’application.',
         },
       ],
+      termsLink: 'Conditions d’utilisation & Confidentialité',
     },
   },
   en: {
@@ -435,6 +437,7 @@ export const translations = {
       ],
       privacyLine: 'Your photos belong to you. Never sold, permanently deleted anytime.',
       learnMore: 'How it works & privacy',
+      termsLink: 'Terms of Use & Privacy Policy',
       loading: 'Loading...',
     },
     vote: {
@@ -567,7 +570,7 @@ export const translations = {
       deleteAccountDesc:
         'Your account, photo, ranking, and duel history will be permanently erased from our database. This action cannot be undone.',
       deleteAllBtn: 'Erase everything',
-      msgAgeInvalid: 'You must be at least 16 years old (age between 16 and 120).',
+      msgAgeInvalid: 'You must be at least 18 years old (age between 18 and 120).',
       msgPseudoRequired: 'Please choose a username.',
       msgGenderRequired: 'Please select whether you are a man or a woman.',
       msgSaveBlocked: 'Nothing was saved: profile not found or update blocked.',
@@ -726,6 +729,7 @@ export const translations = {
           text: 'Your photos are never sold, never used to train external AI models, and never shared outside the app.',
         },
       ],
+      termsLink: 'Terms of Use & Privacy Policy',
     },
   },
 };

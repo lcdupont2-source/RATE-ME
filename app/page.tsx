@@ -349,16 +349,24 @@ function GoogleLanding() {
           ))}
         </div>
 
-        {/* Pied de page rassurant + lien Règles */}
+        {/* Pied de page rassurant + lien Règles & CGU */}
         <div className="mt-8 text-center space-y-2.5">
           <p className="text-xs theme-subtle max-w-sm leading-relaxed">{t.privacyLine}</p>
-          <Link
-            href="/rules"
-            className="inline-flex items-center gap-1 text-xs font-medium theme-accent-text hover:opacity-75 transition"
-          >
-            <span>{t.learnMore}</span>
-            <span aria-hidden="true">→</span>
-          </Link>
+          <div className="flex flex-col items-center gap-2">
+            <Link
+              href="/rules"
+              className="inline-flex items-center gap-1 text-xs font-medium theme-accent-text hover:opacity-75 transition"
+            >
+              <span>{t.learnMore}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+            <Link
+              href="/terms"
+              className="text-[11px] theme-subtle hover:opacity-100 underline underline-offset-2 transition"
+            >
+              {t.termsLink}
+            </Link>
+          </div>
         </div>
       </div>
     </main>
